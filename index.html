@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Pencatatan Stok Packingan, Rekap & Pemilik</title>
+  <title>StockPack — Pencatatan Stok Packingan, Rekap &amp; Pemilik</title>
+  <meta name="theme-color" content="#082f49" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23082f49'/%3E%3Cstop offset='55%25' stop-color='%230369a1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 16l10 5.5v11L32 38l-10-5.5v-11z'/%3E%3Cpath d='M32 27v11M32 27l10-5.5M32 27l-10-5.5'/%3E%3Cpath d='M22 32.5L13 37.5v9l9 5 10-5.5M42 32.5l9 5v9l-9 5-10-5.5'/%3E%3Cpath d='M13 37.5l9 5 10-5.5M51 37.5l-9 5-10-5.5'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23082f49'/%3E%3Cstop offset='55%25' stop-color='%230369a1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 16l10 5.5v11L32 38l-10-5.5v-11z'/%3E%3Cpath d='M32 27v11M32 27l10-5.5M32 27l-10-5.5'/%3E%3Cpath d='M22 32.5L13 37.5v9l9 5 10-5.5M42 32.5l9 5v9l-9 5-10-5.5'/%3E%3Cpath d='M13 37.5l9 5 10-5.5M51 37.5l-9 5-10-5.5'/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -68,9 +71,47 @@
     .safe-bottom {
       padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
     }
+    body {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(14, 165, 233, 0.065), transparent 60%),
+        radial-gradient(ellipse 70% 40% at 95% 5%, rgba(6, 182, 212, 0.055), transparent 55%);
+      background-attachment: fixed;
+    }
     .card-shadow {
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    /* Tablet ergonomics (640px - 1023px) */
+    @media (min-width: 640px) and (max-width: 1023px) {
+      #mainContent > header {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+      #mainContent > main {
+        padding: 1.125rem 1.25rem;
+      }
+      #mainContent {
+        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      }
+      nav[aria-label="Navigasi bawah"] {
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        border-top-left-radius: 1rem;
+        border-top-right-radius: 1rem;
+      }
+    }
+    /* Subtle desktop content breathing room */
+    @media (min-width: 1024px) {
+      #mainContent > main {
+        max-width: 1480px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+      }
     }
     .marine-hero {
       background:
@@ -430,6 +471,21 @@
       visibility: hidden;
       pointer-events: none;
     }
+    #appSplashScreen {
+      transition: opacity 260ms ease, visibility 260ms ease;
+    }
+    #appSplashScreen.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes splashBarSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .splash-progress-bar {
+      animation: splashBarSlide 1.25s ease-in-out infinite;
+    }
     .login-hero-bg {
       background-color: #041828;
       background-image:
@@ -475,7 +531,26 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden login-locked">
   <!-- Full-Page Startup Login Gate -->
-  <div id="loginGate" class="fixed inset-0 z-[70] login-hero-bg overflow-y-auto no-print flex items-center justify-center p-5 sm:p-8 lg:p-12" role="dialog" aria-modal="true" aria-labelledby="loginGateTitle">
+  <!-- Branded Splash / Loading Screen (prevents login flash on refresh) -->
+  <div id="appSplashScreen" class="fixed inset-0 z-[95] login-hero-bg no-print flex flex-col items-center justify-center gap-5 px-6 text-white select-none" aria-label="Memuat StockPack">
+    <div class="w-20 h-20 rounded-3xl bg-white/12 ring-1 ring-white/25 backdrop-blur-md shadow-2xl flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M32 14l11 6v12l-11 6-11-6V20z" stroke="#bae6fd" />
+        <path d="M32 26v12M32 26l11-6M32 26l-11-6" stroke="#bae6fd" />
+        <path d="M21 32l-9 5v10l9 5 11-6M43 32l9 5v10l-9 5-11-6" />
+        <path d="M12 37l9 5 11-6M52 37l-9 5-11-6" />
+      </svg>
+    </div>
+    <div class="text-center space-y-1">
+      <div class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none text-white">StockPack</div>
+      <div class="text-xs font-medium tracking-wide text-sky-200/85">Packingan &amp; Rekap Stok</div>
+    </div>
+    <div class="w-36 h-1 rounded-full bg-white/15 overflow-hidden">
+      <div class="splash-progress-bar w-1/2 h-full rounded-full bg-gradient-to-r from-sky-300 via-cyan-200 to-white"></div>
+    </div>
+  </div>
+
+  <div id="loginGate" class="fixed inset-0 z-[70] login-hero-bg overflow-y-auto no-print flex items-center justify-center p-5 sm:p-8 lg:p-12 gate-hidden" role="dialog" aria-modal="true" aria-labelledby="loginGateTitle">
     <!-- Soft Vignette Grid & Ambient Orbs -->
     <div class="login-grid-overlay fixed inset-0 pointer-events-none"></div>
     <div class="fixed -top-32 -left-24 w-[420px] h-[420px] rounded-full bg-sky-400/15 blur-[90px] pointer-events-none"></div>
@@ -588,6 +663,20 @@
                       <i data-lucide="eye" class="w-4 h-4"></i>
                     </button>
                   </div>
+                </div>
+
+                <div id="gateSecurityCodeWrap" class="hidden">
+                  <label for="gateSecurityCode" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Security Code <span class="text-rose-500">*</span>
+                  </label>
+                  <div class="relative group">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 group-focus-within:text-sky-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"></i>
+                    <input id="gateSecurityCode" type="password" autocomplete="off" placeholder="Masukkan kode keamanan pendaftaran" class="w-full rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-10 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 outline-none transition" />
+                    <button type="button" id="gateToggleSecBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Tampilkan security code">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1">Diperlukan untuk memverifikasi pendaftaran akun baru.</p>
                 </div>
 
                 <div id="gateErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 font-medium"></div>
@@ -1001,9 +1090,12 @@
         <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
           <div class="p-4 border-b border-slate-200 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Daftar Stok Masuk (Hasil Packingan)</h3>
+              <div class="flex items-start gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="package-check" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Daftar Stok Masuk (Hasil Packingan)</h3>
                 <p class="text-xs text-slate-500">Filter per tanggal untuk melihat total harian dan mencetak laporan barang masuk.</p>
+                </div>
               </div>
               <button type="button" id="printDailyInBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm shrink-0">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
@@ -1138,9 +1230,12 @@
         <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
           <div class="p-4 border-b border-slate-200 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Riwayat Stok Keluar</h3>
+              <div class="flex items-start gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="truck" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Riwayat Stok Keluar</h3>
                 <p class="text-xs text-slate-500">Filter per tanggal untuk melihat total harian dan mencetak laporan barang keluar.</p>
+                </div>
               </div>
               <button type="button" id="printDailyOutBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition shadow-sm shrink-0">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
@@ -1179,13 +1274,13 @@
       </section>
 
       <!-- TAB 4: HASIL REKAP -->
-      <section id="tab-rekap" class="tab-section hidden space-y-5">
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow no-print">
+      <section id="tab-rekap" class="tab-section hidden space-y-4 sm:space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 card-shadow no-print">
           <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
               <div>
                 <label for="rekapGroupBy" class="block text-xs font-semibold text-slate-700 mb-1">Kelompokkan Rekap</label>
-                <select id="rekapGroupBy" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <select id="rekapGroupBy" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
                   <option value="owner_product">Produk & Pemilik</option>
                   <option value="owner">Kategori Pemilik</option>
                   <option value="product">Jenis Produk</option>
@@ -1195,31 +1290,31 @@
               </div>
               <div>
                 <label for="rekapOwnerFilter" class="block text-xs font-semibold text-slate-700 mb-1">Filter Pemilik</label>
-                <select id="rekapOwnerFilter" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-sky-500 outline-none"></select>
+                <select id="rekapOwnerFilter" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"></select>
               </div>
               <div>
                 <label for="rekapStartDate" class="block text-xs font-semibold text-slate-700 mb-1">Dari Tanggal</label>
-                <input id="rekapStartDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+                <input id="rekapStartDate" type="date" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
               </div>
               <div>
                 <label for="rekapEndDate" class="block text-xs font-semibold text-slate-700 mb-1">Sampai Tanggal</label>
-                <input id="rekapEndDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+                <input id="rekapEndDate" type="date" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" id="resetRekapFilterBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="resetRekapFilterBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 <span>Reset</span>
               </button>
-              <button type="button" id="exportRekapCsvBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+              <button type="button" id="exportRekapCsvBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 <span>Ekspor CSV</span>
               </button>
-              <button type="button" id="printRekapBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shadow-sm">
+              <button type="button" id="printRekapBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shadow-sm">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>Cetak F4</span>
               </button>
-              <button type="button" id="printRekapGabunganBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition shadow-sm">
+              <button type="button" id="printRekapGabunganBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition shadow-sm">
                 <i data-lucide="layers" class="w-3.5 h-3.5"></i>
                 <span>Rekap Gabungan</span>
               </button>
@@ -1229,28 +1324,48 @@
 
         <!-- Rekap KPI Summary -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 card-shadow kpi-card print-card">
-            <div class="text-xs font-medium text-slate-500">Total Masuk (Packingan)</div>
-            <div class="mt-1 text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums" id="rekapTotalMasukKg">0 kg</div>
-            <div class="text-xs text-slate-500 tabular-nums" id="rekapTotalMasukMc">0 karton</div>
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 card-shadow kpi-card print-card flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Masuk (Packingan)</div>
+              <div class="mt-2 text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums" id="rekapTotalMasukKg">0 kg</div>
+              <div class="text-xs text-slate-500 mt-0.5 tabular-nums" id="rekapTotalMasukMc">0 karton</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 ring-1 ring-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="package-plus" class="w-4 h-4"></i>
+            </span>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow print-card">
-            <div class="text-xs font-medium text-slate-500">Total Stok Keluar</div>
-            <div class="mt-1 text-lg sm:text-xl font-extrabold text-amber-600 tabular-nums" id="rekapTotalKeluarKg">0 kg</div>
-            <div class="text-xs text-slate-500 tabular-nums" id="rekapTotalKeluarMc">0 karton</div>
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 card-shadow kpi-card print-card flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Stok Keluar</div>
+              <div class="mt-2 text-lg sm:text-xl font-extrabold text-amber-600 tabular-nums" id="rekapTotalKeluarKg">0 kg</div>
+              <div class="text-xs text-slate-500 mt-0.5 tabular-nums" id="rekapTotalKeluarMc">0 karton</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-amber-50 ring-1 ring-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="package-minus" class="w-4 h-4"></i>
+            </span>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow print-card">
-            <div class="text-xs font-medium text-slate-500">Selisih / Sisa Stok</div>
-            <div class="mt-1 text-lg sm:text-xl font-extrabold text-sky-700 tabular-nums" id="rekapTotalSisaKg">0 kg</div>
-            <div class="text-xs text-slate-500 tabular-nums" id="rekapTotalSisaMc">0 karton</div>
+          <div class="marine-hero rounded-2xl p-3.5 sm:p-4 text-white shadow-md kpi-card print-card flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200/95">Selisih / Sisa Stok</div>
+              <div class="mt-2 text-lg sm:text-xl font-extrabold text-white tabular-nums" id="rekapTotalSisaKg">0 kg</div>
+              <div class="text-xs text-sky-200/90 mt-0.5 tabular-nums" id="rekapTotalSisaMc">0 karton</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-white/15 ring-1 ring-white/20 text-cyan-200 flex items-center justify-center shrink-0">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </span>
           </div>
         </div>
 
         <!-- Rekap Table -->
-        <div id="rekapSummaryCard" class="bg-white rounded-2xl border border-slate-200 card-shadow print-card overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900" id="rekapTableHeading">Hasil Rekapitulasi (Produk & Pemilik)</h3>
-            <span class="text-xs text-slate-500 tabular-nums" id="rekapRowCount">0 baris</span>
+        <div id="rekapSummaryCard" class="bg-white rounded-2xl border border-slate-200/90 card-shadow print-card overflow-hidden">
+          <div class="p-3.5 sm:p-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/80 via-white to-sky-50/30 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 no-print">
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-sm font-bold text-slate-900 truncate" id="rekapTableHeading">Hasil Rekapitulasi (Produk &amp; Pemilik)</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full tabular-nums shrink-0" id="rekapRowCount">0 baris</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left table-rounded">
@@ -1262,19 +1377,24 @@
         </div>
 
         <!-- Rincian Per Jenis Ikan, Size & Tanggal Masuk -->
-        <div id="rekapDetailCard" class="bg-white rounded-2xl border border-slate-200 card-shadow print-card overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Rincian per Jenis Ikan, Size &amp; Tanggal Masuk</h3>
-              <p class="text-[11px] text-slate-500">Dikelompokkan berdasarkan jenis ikan dengan subtotal masing-masing dan total keseluruhan.</p>
+        <div id="rekapDetailCard" class="bg-white rounded-2xl border border-slate-200/90 card-shadow print-card overflow-hidden">
+          <div class="p-3.5 sm:p-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/80 via-white to-emerald-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 no-print mt-0.5">
+                <i data-lucide="list-tree" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-900">Rincian per Jenis Ikan, Size &amp; Tanggal Masuk</h3>
+                <p class="text-[11px] text-slate-500">Dikelompokkan berdasarkan jenis ikan dengan subtotal masing-masing dan total keseluruhan.</p>
+              </div>
             </div>
-            <div class="flex items-center gap-2 no-print">
-              <span class="text-xs text-slate-500 tabular-nums" id="rekapDetailCount">0 item</span>
-              <button type="button" id="exportRincianCsvBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition">
+            <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+              <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full tabular-nums" id="rekapDetailCount">0 item</span>
+              <button type="button" id="exportRincianCsvBtn" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                 <span>CSV Rincian</span>
               </button>
-              <button type="button" id="printRincianOnlyBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold transition">
+              <button type="button" id="printRincianOnlyBtn" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold transition shadow-sm">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>Cetak Rincian</span>
               </button>
@@ -1305,38 +1425,57 @@
       </section>
 
       <!-- TAB 5: KATEGORI PEMILIK -->
-      <section id="tab-pemilik" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Ringkasan Stok per Pemilik</h2>
-            <p class="text-xs text-slate-500">Pantau distribusi dan klik salah satu kartu untuk melihat serta mencetak rincian stok aktif per pemilik.</p>
+      <section id="tab-pemilik" class="tab-section hidden space-y-4 sm:space-y-5">
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div class="flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Ringkasan Stok per Pemilik</h2>
+              <p class="text-xs text-slate-500">Pantau distribusi dan klik salah satu kartu untuk melihat serta mencetak rincian stok aktif per pemilik.</p>
+            </div>
           </div>
-          <button type="button" id="printPemilikBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition shadow-sm shrink-0">
+          <button type="button" id="printPemilikBtn" class="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shadow-sm shrink-0">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>Cetak F4</span>
           </button>
         </div>
 
         <!-- Owner Cards Grid -->
-        <div id="ownerCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div id="ownerCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
         <!-- Owner Stock Chart + Drill-down Table -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div id="ownerChartCard" class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-col">
-            <h3 class="text-sm font-bold text-slate-900 mb-1">Perbandingan Stok per Pemilik</h3>
-            <p class="text-xs text-slate-500 mb-3">Masuk vs Keluar vs Sisa Aktif (kg)</p>
-            <div class="relative h-64 flex-1">
-              <canvas id="ownerCompareChart"></canvas>
+          <div id="ownerChartCard" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 card-shadow flex flex-col overflow-hidden">
+            <div class="p-3.5 sm:p-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/80 via-white to-indigo-50/30 flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-900 truncate">Perbandingan Stok per Pemilik</h3>
+                <p class="text-[11px] text-slate-500 truncate">Masuk vs Keluar vs Sisa Aktif (kg)</p>
+              </div>
+            </div>
+            <div class="p-4 flex-1">
+              <div class="relative h-64">
+                <canvas id="ownerCompareChart"></canvas>
+              </div>
             </div>
           </div>
 
-          <div id="ownerDetailCard" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 card-shadow print-card overflow-hidden flex flex-col">
-            <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900" id="ownerDetailTitle">Rincian Stok Aktif — Semua Pemilik</h3>
-                <p class="text-xs text-slate-500" id="ownerDetailSub">Menampilkan data barang yang masih memiliki sisa stok.</p>
+          <div id="ownerDetailCard" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 card-shadow print-card overflow-hidden flex flex-col">
+            <div class="p-3.5 sm:p-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/80 via-white to-sky-50/30 flex items-center justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 no-print mt-0.5">
+                  <i data-lucide="table-2" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-slate-900 truncate" id="ownerDetailTitle">Rincian Stok Aktif — Semua Pemilik</h3>
+                  <p class="text-[11px] text-slate-500 truncate" id="ownerDetailSub">Menampilkan data barang yang masih memiliki sisa stok.</p>
+                </div>
               </div>
-              <button type="button" id="clearOwnerSelectBtn" class="hidden text-xs font-medium text-sky-600 hover:text-sky-700 shrink-0 no-print">
+              <button type="button" id="clearOwnerSelectBtn" class="hidden text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition shrink-0 no-print">
                 Tampilkan Semua
               </button>
             </div>
@@ -1360,54 +1499,100 @@
       </section>
 
       <!-- TAB 6: MASTER DATA (BARANG & PEMILIK) -->
-      <section id="tab-master" class="tab-section hidden space-y-5">
-        <!-- Sub-tab switch -->
-        <div class="bg-white rounded-2xl p-2 border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="masterTabBarangBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white transition">
-              <i data-lucide="fish" class="w-4 h-4"></i>
-              <span>Master Data Barang</span>
+      <section id="tab-master" class="tab-section hidden space-y-4 sm:space-y-5">
+        <!-- Ringkasan Cepat Master Data -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 card-shadow px-3 py-3 sm:px-4 sm:py-3.5 flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <i data-lucide="fish" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">Varian Barang</p>
+              <p id="masterKpiProducts" class="text-base sm:text-xl font-bold text-slate-900 tabular-nums leading-tight">0</p>
+              <p id="masterKpiCodes" class="text-[10px] text-slate-400 truncate hidden sm:block">0 kode unik</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 card-shadow px-3 py-3 sm:px-4 sm:py-3.5 flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">Pemilik</p>
+              <p id="masterKpiOwners" class="text-base sm:text-xl font-bold text-slate-900 tabular-nums leading-tight">0</p>
+              <p id="masterKpiActiveOwners" class="text-[10px] text-slate-400 truncate hidden sm:block">0 aktif</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 card-shadow px-3 py-3 sm:px-4 sm:py-3.5 flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="scale" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">Sisa Stok</p>
+              <p id="masterKpiStockKg" class="text-sm sm:text-xl font-bold text-slate-900 tabular-nums leading-tight truncate">0 kg</p>
+              <p class="text-[10px] text-slate-400 truncate hidden sm:block">Total aktif</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab switch (segmented control) -->
+        <div class="bg-white rounded-2xl p-2 sm:p-2.5 border border-slate-200 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl gap-1 w-full sm:w-auto">
+            <button type="button" id="masterTabBarangBtn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 h-9 rounded-lg text-xs sm:text-sm font-semibold bg-white text-sky-700 shadow-sm transition">
+              <i data-lucide="fish" class="w-4 h-4 shrink-0"></i>
+              <span>Data Barang</span>
+              <span id="masterTabBarangBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 tabular-nums min-w-[20px]">0</span>
             </button>
-            <button type="button" id="masterTabPemilikBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
-              <i data-lucide="users" class="w-4 h-4"></i>
-              <span>Master Data Pemilik</span>
+            <button type="button" id="masterTabPemilikBtn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 h-9 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span>Data Pemilik</span>
+              <span id="masterTabPemilikBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 text-slate-600 tabular-nums min-w-[20px]">0</span>
             </button>
           </div>
-          <div class="text-xs text-slate-500 px-2 hidden sm:block">
+          <div class="text-[11px] sm:text-xs text-slate-500 px-1.5 text-center sm:text-right">
             <span id="masterSummaryCount">0 barang • 0 pemilik</span>
           </div>
         </div>
 
         <!-- Master Data Barang Panel -->
         <div id="masterBarangPanel" class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Master Data Barang / Jenis Ikan</h3>
-              <p class="text-xs text-slate-500">Satu kode barang dapat memiliki 2 jenis size atau lebih. Gunakan tombol <strong>+</strong> pada baris untuk menambah varian size.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative flex-1 sm:flex-initial">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="masterProductSearch" type="text" placeholder="Cari kode, nama barang..." class="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+          <div class="p-3.5 sm:p-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/80 via-white to-sky-50/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="fish" class="w-4 h-4"></i>
               </div>
-              <button type="button" id="addProductBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition shadow-sm shrink-0">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Master Data Barang / Jenis Ikan</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Satu kode barang dapat memiliki 2 jenis size atau lebih. Tekan <strong class="text-emerald-700">+ Size</strong> untuk menambah varian.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 w-full lg:w-auto">
+              <div class="relative flex-1 lg:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="masterProductSearch" type="text" placeholder="Cari kode, nama, size..." class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
+              </div>
+              <button type="button" id="addProductBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs font-semibold transition shadow-sm shrink-0 whitespace-nowrap">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Tambah Barang</span>
               </button>
             </div>
           </div>
-          <div class="overflow-x-auto">
+
+          <!-- Mobile Card List -->
+          <div id="masterProductMobileList" class="md:hidden divide-y divide-slate-100"></div>
+
+          <!-- Desktop / Tablet Table -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-xs text-left table-rounded">
-              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wide text-[11px]">
+              <thead class="bg-slate-50/90 text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/80">
                 <tr>
                   <th class="px-4 py-3 font-semibold">Kode</th>
                   <th class="px-4 py-3 font-semibold">Nama Barang / Jenis Ikan</th>
-                  <th class="px-4 py-3 font-semibold">Size Default</th>
+                  <th class="px-4 py-3 font-semibold">Size / Grade</th>
                   <th class="px-4 py-3 font-semibold">Satuan</th>
-                  <th class="px-4 py-3 text-right font-semibold">Berat / Satuan (kg)</th>
+                  <th class="px-4 py-3 text-right font-semibold">Berat / Satuan</th>
                   <th class="px-4 py-3 text-right font-semibold">Sisa Stok (kg)</th>
                   <th class="px-4 py-3 font-semibold">Keterangan</th>
-                  <th class="px-4 py-3 text-center font-semibold w-24">Aksi</th>
+                  <th class="px-4 py-3 text-center font-semibold w-28">Aksi</th>
                 </tr>
               </thead>
               <tbody id="masterProductTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1417,27 +1602,37 @@
 
         <!-- Master Data Pemilik Panel -->
         <div id="masterPemilikPanel" class="hidden bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Master Data Pemilik / Kategori</h3>
-              <p class="text-xs text-slate-500">Kelola kategori pemilik, kontak, keterangan, dan warna label pemilik stok.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative flex-1 sm:flex-initial">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="masterOwnerSearch" type="text" placeholder="Cari kategori pemilik..." class="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+          <div class="p-3.5 sm:p-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/80 via-white to-emerald-50/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="users" class="w-4 h-4"></i>
               </div>
-              <button type="button" id="addOwnerMasterBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition shadow-sm shrink-0">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Master Data Pemilik / Kategori</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Kelola kategori pemilik, kontak, deskripsi, dan warna label pemilik stok.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 w-full lg:w-auto">
+              <div class="relative flex-1 lg:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="masterOwnerSearch" type="text" placeholder="Cari kategori pemilik..." class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
+              </div>
+              <button type="button" id="addOwnerMasterBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs font-semibold transition shadow-sm shrink-0 whitespace-nowrap">
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
                 <span>Tambah Pemilik</span>
               </button>
             </div>
           </div>
-          <div class="overflow-x-auto">
+
+          <!-- Mobile Card List -->
+          <div id="masterOwnerMobileList" class="md:hidden divide-y divide-slate-100"></div>
+
+          <!-- Desktop / Tablet Table -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-xs text-left table-rounded">
-              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wide text-[11px]">
+              <thead class="bg-slate-50/90 text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/80">
                 <tr>
-                  <th class="px-4 py-3 font-semibold">Kategori</th>
+                  <th class="px-4 py-3 font-semibold">Kategori Pemilik</th>
                   <th class="px-4 py-3 font-semibold">Kontak / Telepon</th>
                   <th class="px-4 py-3 font-semibold">Deskripsi</th>
                   <th class="px-4 py-3 text-right font-semibold">Item Aktif</th>
@@ -1488,80 +1683,89 @@
   </nav>
 
   <!-- Modal: Tambah / Edit Kategori Pemilik -->
-  <div id="ownerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
-    <div class="modal-panel bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="ownerModalTitle" class="text-base font-bold text-slate-900">Tambah Kategori Pemilik</h3>
-        <button type="button" data-close-modal="ownerModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+  <div id="ownerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 no-print">
+    <div class="modal-panel bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 to-white border-b border-slate-200/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-4 h-4"></i>
+          </div>
+          <h3 id="ownerModalTitle" class="text-sm sm:text-base font-bold text-slate-900">Tambah Kategori Pemilik</h3>
+        </div>
+        <button type="button" data-close-modal="ownerModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="ownerForm" class="space-y-3.5">
+      <form id="ownerForm" class="p-4 sm:p-5 space-y-3.5">
         <input type="hidden" id="ownerEditId" />
         <div>
-          <label for="ownerName" class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
-          <input id="ownerName" type="text" required placeholder="Cth: Milik Perusahaan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+          <label for="ownerName" class="block text-xs font-semibold text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
+          <input id="ownerName" type="text" required placeholder="Cth: Milik Perusahaan" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
         </div>
         <div>
           <label for="ownerPhone" class="block text-xs font-semibold text-slate-700 mb-1">Kontak / Telepon</label>
-          <input id="ownerPhone" type="text" placeholder="Cth: 0812-xxxx-xxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+          <input id="ownerPhone" type="text" placeholder="Cth: 0812-xxxx-xxxx" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
         </div>
         <div>
           <label for="ownerDesc" class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi / Alamat</label>
-          <input id="ownerDesc" type="text" placeholder="Cth: Stok utama produksi internal" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+          <input id="ownerDesc" type="text" placeholder="Cth: Stok utama produksi internal" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
         </div>
         <div>
-          <label for="ownerColor" class="block text-xs font-semibold text-slate-700 mb-1">Warna Label</label>
-          <div class="flex items-center gap-2">
-            <input id="ownerColor" type="color" value="#0284c7" class="w-10 h-9 rounded-lg border border-slate-300 cursor-pointer p-0.5" />
-            <div class="flex gap-1.5 flex-wrap">
-              <button type="button" data-color="#0284c7" class="color-preset w-6 h-6 rounded-full bg-sky-600 ring-offset-1 hover:ring-2 ring-sky-400"></button>
-              <button type="button" data-color="#059669" class="color-preset w-6 h-6 rounded-full bg-emerald-600 ring-offset-1 hover:ring-2 ring-emerald-400"></button>
-              <button type="button" data-color="#d97706" class="color-preset w-6 h-6 rounded-full bg-amber-600 ring-offset-1 hover:ring-2 ring-amber-400"></button>
-              <button type="button" data-color="#7c3aed" class="color-preset w-6 h-6 rounded-full bg-violet-600 ring-offset-1 hover:ring-2 ring-violet-400"></button>
-              <button type="button" data-color="#e11d48" class="color-preset w-6 h-6 rounded-full bg-rose-600 ring-offset-1 hover:ring-2 ring-rose-400"></button>
-              <button type="button" data-color="#0891b2" class="color-preset w-6 h-6 rounded-full bg-cyan-600 ring-offset-1 hover:ring-2 ring-cyan-400"></button>
+          <label for="ownerColor" class="block text-xs font-semibold text-slate-700 mb-1.5">Warna Label</label>
+          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+            <input id="ownerColor" type="color" value="#0284c7" class="w-9 h-9 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white shrink-0" />
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" data-color="#0284c7" class="color-preset w-6 h-6 rounded-full bg-sky-600 ring-offset-2 hover:ring-2 ring-sky-400 transition" title="Biru"></button>
+              <button type="button" data-color="#059669" class="color-preset w-6 h-6 rounded-full bg-emerald-600 ring-offset-2 hover:ring-2 ring-emerald-400 transition" title="Hijau"></button>
+              <button type="button" data-color="#d97706" class="color-preset w-6 h-6 rounded-full bg-amber-600 ring-offset-2 hover:ring-2 ring-amber-400 transition" title="Kuning"></button>
+              <button type="button" data-color="#7c3aed" class="color-preset w-6 h-6 rounded-full bg-violet-600 ring-offset-2 hover:ring-2 ring-violet-400 transition" title="Ungu"></button>
+              <button type="button" data-color="#e11d48" class="color-preset w-6 h-6 rounded-full bg-rose-600 ring-offset-2 hover:ring-2 ring-rose-400 transition" title="Merah"></button>
+              <button type="button" data-color="#0891b2" class="color-preset w-6 h-6 rounded-full bg-cyan-600 ring-offset-2 hover:ring-2 ring-cyan-400 transition" title="Cyan"></button>
             </div>
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close-modal="ownerModal" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Simpan</button>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-close-modal="ownerModal" class="px-4 h-10 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Batal</button>
+          <button type="submit" class="px-5 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal: Tambah / Edit Master Data Barang -->
-  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
-    <div class="modal-panel bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="productModalTitle" class="text-base font-bold text-slate-900">Tambah Master Barang</h3>
-        <button type="button" data-close-modal="productModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 no-print">
+    <div class="modal-panel bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-sky-50/80 to-white border-b border-slate-200/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <i data-lucide="fish" class="w-4 h-4"></i>
+          </div>
+          <h3 id="productModalTitle" class="text-sm sm:text-base font-bold text-slate-900">Tambah Master Barang</h3>
+        </div>
+        <button type="button" data-close-modal="productModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="productForm" class="space-y-3.5">
+      <form id="productForm" class="p-4 sm:p-5 space-y-3.5">
         <input type="hidden" id="productEditId" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
             <label for="productCode" class="block text-xs font-semibold text-slate-700 mb-1 whitespace-nowrap">Kode Barang <span class="text-slate-400 font-normal">(ops.)</span></label>
-            <input id="productCode" type="text" placeholder="Cth: BRG-001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase placeholder:normal-case focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input id="productCode" type="text" placeholder="Cth: BRG-001" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm uppercase placeholder:normal-case focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
           </div>
           <div class="sm:col-span-2">
-            <label for="productName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Barang / Jenis Ikan *</label>
-            <input id="productName" type="text" required placeholder="Cth: Ikan Layang" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <label for="productName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Barang / Jenis Ikan <span class="text-rose-500">*</span></label>
+            <input id="productName" type="text" required placeholder="Cth: Ikan Layang" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="productSize" class="block text-xs font-semibold text-slate-700 mb-1">Size / Grade</label>
-            <input id="productSize" type="text" placeholder="100-150 g, 150 Up" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
-            <p id="productSizeHint" class="text-[10px] text-slate-500 mt-1">1 kode bisa banyak size. Pisahkan dengan koma untuk tambah sekaligus.</p>
+            <input id="productSize" type="text" placeholder="100-150 g, 150 Up" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
           </div>
           <div>
             <label for="productUnit" class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
-            <select id="productUnit" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+            <select id="productUnit" class="w-full h-10 rounded-xl border border-slate-300 px-2.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
               <option value="MC">MC / Karton</option>
               <option value="Ekor">Ekor</option>
               <option value="Pcs">Pcs</option>
@@ -1575,20 +1779,21 @@
               <option value="Kg">Kg</option>
               <option value="Lainnya">Lainnya (Ketik Sendiri)</option>
             </select>
-            <input id="productUnitCustom" type="text" placeholder="Ketik satuan, cth: Krat" class="hidden mt-1.5 w-full rounded-xl border border-sky-400 px-3 py-1.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input id="productUnitCustom" type="text" placeholder="Ketik satuan, cth: Krat" class="hidden mt-1.5 w-full h-9 rounded-xl border border-sky-400 px-3 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
           </div>
           <div>
             <label for="productStdKg" class="block text-xs font-semibold text-slate-700 mb-1">Berat/Satuan (kg)</label>
-            <input id="productStdKg" type="number" min="0" step="0.01" placeholder="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input id="productStdKg" type="number" min="0" step="0.01" placeholder="10" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm tabular-nums focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
           </div>
         </div>
+        <p id="productSizeHint" class="text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2 -mt-1">1 kode bisa memiliki banyak size. Pisahkan dengan koma pada kolom Size untuk menambah sekaligus.</p>
         <div>
           <label for="productNotes" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
-          <input id="productNotes" type="text" placeholder="Cth: Standar ekspor / lokal, grade A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+          <input id="productNotes" type="text" placeholder="Cth: Standar ekspor / lokal, grade A" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close-modal="productModal" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Simpan</button>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-close-modal="productModal" class="px-4 h-10 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Batal</button>
+          <button type="submit" class="px-5 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">Simpan</button>
         </div>
       </form>
     </div>
@@ -1686,6 +1891,16 @@
               <button type="button" id="authForgotBtn" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700">Lupa password?</button>
             </div>
             <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+          </div>
+          <div id="authSecurityCodeWrap" class="hidden">
+            <label for="authSecurityCode" class="block text-xs font-semibold text-slate-700 mb-1">Security Code <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <input id="authSecurityCode" type="password" autocomplete="off" placeholder="Masukkan kode keamanan pendaftaran" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 pl-3 pr-10 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+              <button type="button" id="authToggleSecBtn" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Tampilkan security code">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Diperlukan untuk memverifikasi pendaftaran akun baru.</p>
           </div>
           <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 font-medium"></div>
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
@@ -2010,6 +2225,7 @@ service cloud.firestore {
       let fbApplyingRemote = false;
       let fbWorkspaceId = DEFAULT_FIREBASE_WORKSPACE;
       let authMode = 'login'; // 'login' | 'register'
+      const DEFAULT_REGISTER_SECURITY_CODE = 'Marindo888_';
 
       function loadFirebaseConfig() {
         try {
@@ -2221,16 +2437,42 @@ service cloud.firestore {
         });
       }
 
+      function hideSplashScreen() {
+        const splash = document.getElementById('appSplashScreen');
+        if (!splash) return;
+        splash.classList.add('splash-hidden');
+      }
+
+      let splashResolved = false;
+      function resolveSplash(showGate) {
+        if (splashResolved) return;
+        splashResolved = true;
+        if (showGate) {
+          showLoginGate();
+        } else {
+          hideLoginGate();
+        }
+        requestAnimationFrame(() => hideSplashScreen());
+      }
+
       function initFirebaseFromSaved() {
         if (typeof firebase === 'undefined') {
           updateCloudUI();
+          resolveSplash(false);
           return;
         }
         const saved = loadFirebaseConfig();
         if (!saved) {
           updateCloudUI();
+          resolveSplash(true);
           return;
         }
+        // Fallback so offline/slow connections never trap the user on the splash screen
+        const splashFallback = setTimeout(() => {
+          if (!splashResolved) {
+            resolveSplash(!fbUser);
+          }
+        }, 4500);
         fbWorkspaceId = saved.workspaceId || 'marindo-utama';
         try {
           if (firebase.apps && firebase.apps.length > 0) {
@@ -2245,20 +2487,26 @@ service cloud.firestore {
             fbUnsubAuth = null;
           }
           fbUnsubAuth = fbAuth.onAuthStateChanged(user => {
+            clearTimeout(splashFallback);
             fbUser = user || null;
             updateCloudUI();
             if (fbUser) {
               startFirestoreListener();
               closeModal('authModal');
               hideLoginGate();
+              resolveSplash(false);
             } else {
               stopFirestoreListener();
+              showLoginGate();
+              resolveSplash(true);
             }
           });
         } catch (err) {
+          clearTimeout(splashFallback);
           console.error('Firebase init error:', err);
           fbApp = null; fbAuth = null; fbDb = null;
           updateCloudUI();
+          resolveSplash(true);
           showToast('Konfigurasi Firebase tidak valid.', 'error');
         }
       }
@@ -2293,6 +2541,8 @@ service cloud.firestore {
         const sub = document.getElementById('gateSubheading');
         const submitSpan = document.querySelector('#gateSubmitBtn span');
         const forgotBtn = document.getElementById('gateForgotBtn');
+        const secWrap = document.getElementById('gateSecurityCodeWrap');
+        const secInput = document.getElementById('gateSecurityCode');
         const errBox = document.getElementById('gateErrorBox');
         if (errBox) errBox.classList.add('hidden');
 
@@ -2303,6 +2553,8 @@ service cloud.firestore {
           sub.textContent = 'Packingan Dan Rekap';
           submitSpan.textContent = 'Masuk ke Aplikasi';
           forgotBtn.classList.remove('hidden');
+          if (secWrap) secWrap.classList.add('hidden');
+          if (secInput) { secInput.required = false; secInput.value = ''; }
         } else {
           regBtn.className = 'py-2 rounded-lg bg-white text-sky-700 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer';
           loginBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer';
@@ -2310,7 +2562,10 @@ service cloud.firestore {
           sub.textContent = 'Buat akun Firebase untuk sinkronisasi cloud';
           submitSpan.textContent = 'Daftar & Masuk';
           forgotBtn.classList.add('hidden');
+          if (secWrap) secWrap.classList.remove('hidden');
+          if (secInput) secInput.required = true;
         }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
       function setAuthTab(mode) {
@@ -2319,6 +2574,8 @@ service cloud.firestore {
         const regBtn = document.getElementById('authTabRegisterBtn');
         const submitSpan = document.querySelector('#authSubmitBtn span');
         const forgotBtn = document.getElementById('authForgotBtn');
+        const secWrap = document.getElementById('authSecurityCodeWrap');
+        const secInput = document.getElementById('authSecurityCode');
         const errBox = document.getElementById('authErrorBox');
         errBox.classList.add('hidden');
 
@@ -2327,12 +2584,17 @@ service cloud.firestore {
           regBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
           submitSpan.textContent = 'Masuk ke Cloud';
           forgotBtn.classList.remove('hidden');
+          if (secWrap) secWrap.classList.add('hidden');
+          if (secInput) { secInput.required = false; secInput.value = ''; }
         } else {
           regBtn.className = 'py-2 rounded-lg bg-white text-sky-800 shadow-sm transition';
           loginBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
           submitSpan.textContent = 'Daftar Akun Baru';
           forgotBtn.classList.add('hidden');
+          if (secWrap) secWrap.classList.remove('hidden');
+          if (secInput) secInput.required = true;
         }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
       function mapAuthError(code) {
@@ -3563,12 +3825,18 @@ service cloud.firestore {
         document.getElementById('masterPemilikPanel').classList.toggle('hidden', isBarang);
         const bBtn = document.getElementById('masterTabBarangBtn');
         const pBtn = document.getElementById('masterTabPemilikBtn');
+        const bBadge = document.getElementById('masterTabBarangBadge');
+        const pBadge = document.getElementById('masterTabPemilikBadge');
         if (isBarang) {
-          bBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white transition';
-          pBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+          bBtn.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 h-9 rounded-lg text-xs sm:text-sm font-semibold bg-white text-sky-700 shadow-sm transition';
+          pBtn.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 h-9 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          if (bBadge) bBadge.className = 'inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 tabular-nums min-w-[20px]';
+          if (pBadge) pBadge.className = 'inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 text-slate-600 tabular-nums min-w-[20px]';
         } else {
-          pBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white transition';
-          bBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+          pBtn.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 h-9 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm transition';
+          bBtn.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 h-9 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          if (pBadge) pBadge.className = 'inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 tabular-nums min-w-[20px]';
+          if (bBadge) bBadge.className = 'inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 text-slate-600 tabular-nums min-w-[20px]';
         }
         renderMasterData();
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -3576,6 +3844,7 @@ service cloud.firestore {
 
       function renderMasterData() {
         const products = state.products || [];
+        const owners = state.owners || [];
         const codeCountMap = {};
         const noCodeNameCountMap = {};
         let noCodeCount = 0;
@@ -3591,13 +3860,45 @@ service cloud.firestore {
         });
         const uniqueCodeCount = Object.keys(codeCountMap).length;
         const noCodeText = noCodeCount > 0 ? ` (${noCodeCount} tanpa kode)` : '';
-        document.getElementById('masterSummaryCount').textContent = `${uniqueCodeCount} kode • ${products.length} varian/size${noCodeText} • ${state.owners.length} pemilik`;
+        document.getElementById('masterSummaryCount').textContent = `${uniqueCodeCount} kode • ${products.length} varian/size${noCodeText} • ${owners.length} pemilik`;
 
-        // Master Barang table
+        // Precompute owner stats & total active stock
+        let totalActiveKg = 0;
+        let activeOwnersCount = 0;
+        const ownerStats = {};
+        owners.forEach(o => {
+          let remKg = 0, activeLots = 0;
+          state.packings.filter(pk => pk.ownerId === o.id).forEach(pk => {
+            const b = getPackingBalance(pk.id);
+            remKg += b.remKg;
+            if (b.remKg > 0.001) activeLots++;
+          });
+          ownerStats[o.id] = { remKg, activeLots };
+          totalActiveKg += remKg;
+          if (remKg > 0.001) activeOwnersCount++;
+        });
+
+        // Update KPI strip & tab badges
+        const kpiProd = document.getElementById('masterKpiProducts');
+        const kpiCodes = document.getElementById('masterKpiCodes');
+        const kpiOwn = document.getElementById('masterKpiOwners');
+        const kpiActOwn = document.getElementById('masterKpiActiveOwners');
+        const kpiStock = document.getElementById('masterKpiStockKg');
+        const bBadge = document.getElementById('masterTabBarangBadge');
+        const pBadge = document.getElementById('masterTabPemilikBadge');
+        if (kpiProd) kpiProd.textContent = fmtInt(products.length);
+        if (kpiCodes) kpiCodes.textContent = `${fmtInt(uniqueCodeCount)} kode unik${noCodeCount > 0 ? ` • ${noCodeCount} tnp kode` : ''}`;
+        if (kpiOwn) kpiOwn.textContent = fmtInt(owners.length);
+        if (kpiActOwn) kpiActOwn.textContent = `${fmtInt(activeOwnersCount)} pemilik ada stok`;
+        if (kpiStock) kpiStock.textContent = `${fmtKg(totalActiveKg)} kg`;
+        if (bBadge) bBadge.textContent = fmtInt(products.length);
+        if (pBadge) pBadge.textContent = fmtInt(owners.length);
+
+        // Master Barang table & mobile cards
         const pq = (document.getElementById('masterProductSearch').value || '').trim().toLowerCase();
         const pRows = products.filter(p => {
           if (!pq) return true;
-          return `${p.code || ''} ${p.name || ''} ${p.size || ''} ${p.notes || ''}`.toLowerCase().includes(pq);
+          return `${p.code || ''} ${p.name || ''} ${p.size || ''} ${p.unit || ''} ${p.notes || ''}`.toLowerCase().includes(pq);
         }).sort((a, b) =>
           String(a.code || '').localeCompare(String(b.code || '')) ||
           String(a.name || '').localeCompare(String(b.name || '')) ||
@@ -3605,10 +3906,20 @@ service cloud.firestore {
         );
 
         const pBody = document.getElementById('masterProductTableBody');
+        const pMobile = document.getElementById('masterProductMobileList');
         if (pRows.length === 0) {
-          pBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Belum ada data master barang yang cocok.</td></tr>`;
+          const emptyHtml = `
+            <div class="flex flex-col items-center justify-center py-10 px-4 text-center">
+              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
+                <i data-lucide="fish" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-semibold text-slate-600">Belum ada data master barang yang cocok.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Ubah kata kunci pencarian atau tambah barang baru.</p>
+            </div>`;
+          pBody.innerHTML = `<tr><td colspan="8">${emptyHtml}</td></tr>`;
+          if (pMobile) pMobile.innerHTML = emptyHtml;
         } else {
-          pBody.innerHTML = pRows.map(p => {
+          const enriched = pRows.map(p => {
             let remKg = 0;
             const pCode = String(p.code || '').trim().toUpperCase();
             const pName = String(p.name || '').trim().toLowerCase();
@@ -3624,27 +3935,37 @@ service cloud.firestore {
                 remKg += getPackingBalance(pk.id).remKg;
               }
             });
+            return { p, remKg, multiSizeCount };
+          });
+
+          pBody.innerHTML = enriched.map(({ p, remKg, multiSizeCount }) => {
+            const codeBadge = p.code
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200/80 font-mono tracking-tight">${esc(p.code)}</span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium bg-slate-100 text-slate-400">Tanpa kode</span>`;
+            const multiBadge = multiSizeCount > 1
+              ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">${multiSizeCount} size</span>`
+              : '';
+            const sizeBadge = p.size
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">${esc(p.size)}</span>`
+              : `<span class="text-slate-300">-</span>`;
             return `
-              <tr class="hover:bg-slate-50/80 transition">
-                <td class="px-4 py-3 whitespace-nowrap font-semibold text-sky-700">
-                  <span>${esc(p.code || '-')}</span>
-                  ${multiSizeCount > 1 ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-50 text-sky-700 border border-sky-200">${multiSizeCount} size</span>` : ''}
-                </td>
+              <tr class="hover:bg-sky-50/40 transition">
+                <td class="px-4 py-3 whitespace-nowrap">${codeBadge}${multiBadge}</td>
                 <td class="px-4 py-3 font-semibold text-slate-900">${esc(p.name)}</td>
-                <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(p.size || '-')}</td>
-                <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(p.unit || 'MC')}</td>
-                <td class="px-4 py-3 text-right tabular-nums text-slate-700">${p.stdKg ? fmtKg(p.stdKg) : '-'}</td>
+                <td class="px-4 py-3 whitespace-nowrap">${sizeBadge}</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">${esc(p.unit || 'MC')}</span></td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">${p.stdKg ? `${fmtKg(p.stdKg)} kg` : '<span class="text-slate-300">-</span>'}</td>
                 <td class="px-4 py-3 text-right tabular-nums font-bold ${remKg > 0 ? 'text-sky-700' : 'text-slate-400'}">${fmtKg(remKg)}</td>
                 <td class="px-4 py-3 text-slate-500 max-w-xs truncate">${esc(p.notes || '-')}</td>
                 <td class="px-4 py-3 text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1">
-                    <button type="button" data-action="add-product-size" data-id="${esc(p.id)}" title="Tambah size lain untuk kode ini" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition">
+                    <button type="button" data-action="add-product-size" data-id="${esc(p.id)}" title="Tambah size lain untuk kode ini" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-emerald-200/80 bg-emerald-50/60 text-emerald-700 hover:bg-emerald-100 transition">
                       <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     </button>
-                    <button type="button" data-action="edit-product" data-id="${esc(p.id)}" title="Edit barang" class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 transition">
+                    <button type="button" data-action="edit-product" data-id="${esc(p.id)}" title="Edit barang" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50/60 text-sky-700 hover:bg-sky-100 transition">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
-                    <button type="button" data-action="delete-product" data-id="${esc(p.id)}" title="Hapus barang" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                    <button type="button" data-action="delete-product" data-id="${esc(p.id)}" title="Hapus barang" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/60 text-rose-600 hover:bg-rose-100 transition">
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
@@ -3652,44 +3973,94 @@ service cloud.firestore {
               </tr>
             `;
           }).join('');
+
+          if (pMobile) {
+            pMobile.innerHTML = enriched.map(({ p, remKg, multiSizeCount }) => {
+              return `
+                <div class="p-3.5 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        ${p.code ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200/80 font-mono">${esc(p.code)}</span>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-400">Tanpa kode</span>`}
+                        ${multiSizeCount > 1 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">${multiSizeCount} size</span>` : ''}
+                      </div>
+                      <h4 class="text-sm font-bold text-slate-900 leading-snug break-words">${esc(p.name)}</h4>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-[10px] text-slate-400 uppercase font-medium">Sisa Stok</p>
+                      <p class="text-sm font-bold tabular-nums ${remKg > 0 ? 'text-sky-700' : 'text-slate-400'}">${fmtKg(remKg)} kg</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">Size: ${esc(p.size || '-')}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold">${esc(p.unit || 'MC')}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 tabular-nums">${p.stdKg ? `${fmtKg(p.stdKg)} kg/satuan` : 'Berat fleksibel'}</span>
+                  </div>
+                  ${p.notes ? `<p class="text-[11px] text-slate-500">${esc(p.notes)}</p>` : ''}
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" data-action="add-product-size" data-id="${esc(p.id)}" class="flex-1 inline-flex items-center justify-center gap-1 h-8 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold active:scale-[0.98] transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Size</span>
+                    </button>
+                    <button type="button" data-action="edit-product" data-id="${esc(p.id)}" class="flex-1 inline-flex items-center justify-center gap-1 h-8 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 text-[11px] font-semibold active:scale-[0.98] transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Edit</span>
+                    </button>
+                    <button type="button" data-action="delete-product" data-id="${esc(p.id)}" class="w-9 inline-flex items-center justify-center h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 active:scale-[0.98] transition" aria-label="Hapus barang">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
         }
 
-        // Master Pemilik table
+        // Master Pemilik table & mobile cards
         const oq = (document.getElementById('masterOwnerSearch').value || '').trim().toLowerCase();
-        const oRows = state.owners.filter(o => {
+        const oRows = owners.filter(o => {
           if (!oq) return true;
           return `${o.name || ''} ${o.phone || ''} ${o.desc || ''}`.toLowerCase().includes(oq);
         }).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
 
         const oBody = document.getElementById('masterOwnerTableBody');
+        const oMobile = document.getElementById('masterOwnerMobileList');
         if (oRows.length === 0) {
-          oBody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Belum ada data master pemilik yang cocok.</td></tr>`;
+          const emptyOwnerHtml = `
+            <div class="flex flex-col items-center justify-center py-10 px-4 text-center">
+              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-semibold text-slate-600">Belum ada data master pemilik yang cocok.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Ubah kata kunci pencarian atau tambah pemilik baru.</p>
+            </div>`;
+          oBody.innerHTML = `<tr><td colspan="6">${emptyOwnerHtml}</td></tr>`;
+          if (oMobile) oMobile.innerHTML = emptyOwnerHtml;
         } else {
+          const initialsOf = (name) => {
+            const parts = String(name || 'P').trim().split(/\s+/).filter(Boolean);
+            return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'P';
+          };
+
           oBody.innerHTML = oRows.map(o => {
-            let remKg = 0, activeLots = 0;
-            state.packings.filter(pk => pk.ownerId === o.id).forEach(pk => {
-              const b = getPackingBalance(pk.id);
-              remKg += b.remKg;
-              if (b.remKg > 0.001) activeLots++;
-            });
+            const st = ownerStats[o.id] || { remKg: 0, activeLots: 0 };
+            const col = esc(o.color || '#0284c7');
             return `
-              <tr class="hover:bg-slate-50/80 transition">
+              <tr class="hover:bg-emerald-50/40 transition">
                 <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
-                  <span class="inline-flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(o.color || '#0284c7')}"></span>
-                    ${esc(o.name)}
-                  </span>
+                  <div class="inline-flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl text-white text-[11px] font-bold inline-flex items-center justify-center shadow-sm shrink-0" style="background:${col}">${esc(initialsOf(o.name))}</span>
+                    <span>${esc(o.name)}</span>
+                  </div>
                 </td>
-                <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(o.phone || '-')}</td>
+                <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${o.phone ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i>${esc(o.phone)}</span>` : '<span class="text-slate-300">-</span>'}</td>
                 <td class="px-4 py-3 text-slate-500 max-w-xs truncate">${esc(o.desc || '-')}</td>
-                <td class="px-4 py-3 text-right tabular-nums text-slate-700">${fmtInt(activeLots)}</td>
-                <td class="px-4 py-3 text-right tabular-nums font-bold ${remKg > 0 ? 'text-sky-700' : 'text-slate-400'}">${fmtKg(remKg)}</td>
+                <td class="px-4 py-3 text-right tabular-nums"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.activeLots > 0 ? 'bg-slate-100 text-slate-800' : 'text-slate-300'}">${fmtInt(st.activeLots)}</span></td>
+                <td class="px-4 py-3 text-right tabular-nums font-bold ${st.remKg > 0 ? 'text-sky-700' : 'text-slate-400'}">${fmtKg(st.remKg)}</td>
                 <td class="px-4 py-3 text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1">
-                    <button type="button" data-action="edit-owner-master" data-id="${esc(o.id)}" title="Edit pemilik" class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 transition">
+                    <button type="button" data-action="edit-owner-master" data-id="${esc(o.id)}" title="Edit pemilik" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50/60 text-sky-700 hover:bg-sky-100 transition">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
-                    <button type="button" data-action="delete-owner-master" data-id="${esc(o.id)}" title="Hapus pemilik" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                    <button type="button" data-action="delete-owner-master" data-id="${esc(o.id)}" title="Hapus pemilik" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/60 text-rose-600 hover:bg-rose-100 transition">
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
@@ -3697,6 +4068,42 @@ service cloud.firestore {
               </tr>
             `;
           }).join('');
+
+          if (oMobile) {
+            oMobile.innerHTML = oRows.map(o => {
+              const st = ownerStats[o.id] || { remKg: 0, activeLots: 0 };
+              const col = esc(o.color || '#0284c7');
+              return `
+                <div class="p-3.5 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-10 h-10 rounded-xl text-white text-xs font-bold inline-flex items-center justify-center shadow-sm shrink-0" style="background:${col}">${esc(initialsOf(o.name))}</span>
+                      <div class="min-w-0">
+                        <h4 class="text-sm font-bold text-slate-900 truncate">${esc(o.name)}</h4>
+                        ${o.phone ? `<p class="text-[11px] text-slate-500 inline-flex items-center gap-1 mt-0.5"><i data-lucide="phone" class="w-3 h-3"></i>${esc(o.phone)}</p>` : `<p class="text-[11px] text-slate-400 mt-0.5">Tanpa kontak</p>`}
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-[10px] text-slate-400 uppercase font-medium">Sisa Stok</p>
+                      <p class="text-sm font-bold tabular-nums ${st.remKg > 0 ? 'text-sky-700' : 'text-slate-400'}">${fmtKg(st.remKg)} kg</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${fmtInt(st.activeLots)} item aktif</span>
+                    ${o.desc ? `<span class="text-slate-500 truncate">${esc(o.desc)}</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" data-action="edit-owner-master" data-id="${esc(o.id)}" class="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 text-[11px] font-semibold active:scale-[0.98] transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Edit</span>
+                    </button>
+                    <button type="button" data-action="delete-owner-master" data-id="${esc(o.id)}" class="w-9 inline-flex items-center justify-center h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 active:scale-[0.98] transition" aria-label="Hapus pemilik">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
         }
       }
 
@@ -6099,6 +6506,12 @@ service cloud.firestore {
               await fbAuth.signInWithEmailAndPassword(email, password);
               showToast('Berhasil masuk & terhubung ke Cloud!');
             } else {
+              const secCode = (document.getElementById('gateSecurityCode')?.value || '').trim();
+              if (secCode !== DEFAULT_REGISTER_SECURITY_CODE) {
+                errBox.textContent = 'Security code salah. Hubungi admin untuk mendapatkan kode pendaftaran.';
+                errBox.classList.remove('hidden');
+                return;
+              }
               await fbAuth.createUserWithEmailAndPassword(email, password);
               showToast('Akun baru berhasil dibuat & terhubung ke Cloud!');
             }
@@ -6151,6 +6564,24 @@ service cloud.firestore {
         document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud(true));
         document.getElementById('authTabLoginBtn').addEventListener('click', () => setAuthTab('login'));
         document.getElementById('authTabRegisterBtn').addEventListener('click', () => setAuthTab('register'));
+        document.getElementById('gateToggleSecBtn')?.addEventListener('click', () => {
+          const inp = document.getElementById('gateSecurityCode');
+          const icon = document.querySelector('#gateToggleSecBtn i');
+          if (!inp) return;
+          const isPw = inp.type === 'password';
+          inp.type = isPw ? 'text' : 'password';
+          if (icon) icon.setAttribute('data-lucide', isPw ? 'eye-off' : 'eye');
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+        document.getElementById('authToggleSecBtn')?.addEventListener('click', () => {
+          const inp = document.getElementById('authSecurityCode');
+          const icon = document.querySelector('#authToggleSecBtn i');
+          if (!inp) return;
+          const isPw = inp.type === 'password';
+          inp.type = isPw ? 'text' : 'password';
+          if (icon) icon.setAttribute('data-lucide', isPw ? 'eye-off' : 'eye');
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
 
         document.getElementById('authForgotBtn').addEventListener('click', async () => {
           const email = document.getElementById('authEmail').value.trim();
@@ -6193,6 +6624,12 @@ service cloud.firestore {
               await fbAuth.signInWithEmailAndPassword(email, password);
               showToast('Berhasil masuk & terhubung ke Cloud!');
             } else {
+              const secCode = (document.getElementById('authSecurityCode')?.value || '').trim();
+              if (secCode !== DEFAULT_REGISTER_SECURITY_CODE) {
+                errBox.textContent = 'Security code salah. Hubungi admin untuk mendapatkan kode pendaftaran.';
+                errBox.classList.remove('hidden');
+                return;
+              }
               await fbAuth.createUserWithEmailAndPassword(email, password);
               showToast('Akun baru berhasil dibuat & terhubung ke Cloud!');
             }
