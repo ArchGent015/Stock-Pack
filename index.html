@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pencatatan Stok Packingan, Rekap & Pemilik</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -107,22 +107,229 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-    @media (max-width: 639px) {
-      input[type="text"],
-      input[type="number"],
-      input[type="date"],
-      select {
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    /* Normalize date inputs across ALL browsers & pages so borders match text/select inputs */
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="month"],
+    select {
+      max-width: 100%;
+      min-width: 0;
+    }
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      border-style: solid;
+      border-width: 1px;
+      border-color: #cbd5e1;
+      border-radius: 0.75rem;
+      background-color: #ffffff;
+      color: #1e293b;
+      line-height: 1.25rem;
+      font-family: inherit;
+      min-width: 155px;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      min-height: 1.25rem;
+      display: flex;
+      align-items: center;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0.65;
+      cursor: pointer;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+    #dashReportDate {
+      border-color: rgba(255, 255, 255, 0.35);
+      background-color: rgba(255, 255, 255, 0.96);
+    }
+    #dashReportDate::-webkit-date-and-time-value {
+      justify-content: center;
+      text-align: center;
+    }
+    @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+      input,
+      select,
+      textarea {
         font-size: 16px !important;
+        max-width: 100%;
+        min-width: 0;
       }
-      #multiPackBody input,
-      #multiOutBody input,
-      #tab-packing .flex-wrap input,
-      #tab-packing .flex-wrap select,
-      #tab-keluar .flex-wrap input,
-      #tab-keluar .flex-wrap select,
-      #tab-master input,
+      input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        line-height: 1.25;
+        text-align: left;
+      }
+      input[type="date"]::-webkit-date-and-time-value {
+        text-align: left;
+        min-height: 1.25em;
+      }
       #dashReportDate {
-        font-size: 13px !important;
+        text-align: center;
+      }
+      #dashReportDate::-webkit-date-and-time-value {
+        text-align: center;
+      }
+    }
+    @media (max-width: 639px) {
+      html, body {
+        overscroll-behavior-y: contain;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: clip;
+      }
+      .marine-hero {
+        overflow: hidden;
+      }
+      input[type="date"] {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      #mainContent .grid > *,
+      #mainContent .flex > *,
+      .modal-panel .grid > *,
+      .modal-panel .flex > * {
+        min-width: 0;
+      }
+      /* Keep filter date/select/search controls neatly inside card borders on portrait phones */
+      #packingDateFilter,
+      #keluarDateFilter {
+        flex: 1 1 100%;
+        width: 100% !important;
+      }
+      #packingOwnerFilter,
+      #packingStatusFilter,
+      #keluarOwnerFilter,
+      #rekapOwnerFilter {
+        flex: 1 1 calc(50% - 0.25rem);
+        width: auto;
+        max-width: 100%;
+        min-height: 40px;
+      }
+      #packingTodayBtn,
+      #packingAllDateBtn,
+      #keluarTodayBtn,
+      #keluarAllDateBtn {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #tab-packing .flex-wrap > .relative,
+      #tab-keluar .flex-wrap > .relative {
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      #tab-master input,
+      #tab-master select {
+        max-width: 100%;
+        min-width: 0;
+      }
+      #mainContent {
+        overflow-x: clip;
+        padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important;
+      }
+      #mainContent > header {
+        padding: 0.5rem 0.625rem !important;
+      }
+      #mainContent > main {
+        padding: 0.625rem !important;
+        gap: 0.75rem;
+      }
+      #mainContent > main > section.tab-section {
+        --tw-space-y-reverse: 0;
+      }
+      #mainContent > main > section.tab-section > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.75rem !important;
+      }
+      /* Give full room & crisp padding for form controls on portrait phones */
+      form input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+      form select,
+      form textarea {
+        min-height: 40px;
+      }
+      /* Make multi-input Packing & Outbound tables spacious with 16px inputs */
+      #tab-packing table.min-w-\[900px\] {
+        min-width: 960px !important;
+      }
+      #tab-keluar table.min-w-\[780px\] {
+        min-width: 840px !important;
+      }
+      #multiPackBody input[data-field="productCode"],
+      #multiOutBody input[data-field="productCode"] {
+        min-width: 88px;
+      }
+      #multiPackBody input[data-field="product"],
+      #multiOutBody input[data-field="product"] {
+        min-width: 158px;
+      }
+      #multiPackBody input[data-field="size"],
+      #multiOutBody input[data-field="size"] {
+        min-width: 96px;
+      }
+      #multiPackBody select[data-field="unit"] {
+        min-width: 98px;
+      }
+      #multiPackBody input[data-field="cartons"],
+      #multiOutBody input[data-field="cartons"] {
+        min-width: 68px;
+      }
+      #multiPackBody input[data-field="kgPerCarton"],
+      #multiOutBody input[data-field="kgPerCarton"] {
+        min-width: 78px;
+      }
+      #multiPackBody input[data-field="totalKg"],
+      #multiOutBody input[data-field="totalKg"] {
+        min-width: 96px;
+      }
+      /* Roomy bottom navigation touch targets */
+      nav[aria-label="Navigasi bawah"] {
+        padding-top: 0.375rem;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+      }
+      nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+        min-height: 48px;
+        font-size: 10px;
+        gap: 2px;
+      }
+      /* Anchor modals higher so soft keyboard doesn't cover active fields */
+      #ownerModal,
+      #productModal,
+      #authModal,
+      #firebaseConfigModal,
+      #dataModal,
+      #confirmModal {
+        padding: 0.625rem !important;
+        align-items: flex-start !important;
+        padding-top: max(1rem, env(safe-area-inset-top)) !important;
+      }
+      #ownerModal .modal-panel,
+      #productModal .modal-panel,
+      #authModal .modal-panel,
+      #firebaseConfigModal .modal-panel,
+      #dataModal .modal-panel,
+      #confirmModal .modal-panel {
+        max-height: calc(100dvh - 1.5rem) !important;
+        border-radius: 1rem !important;
+      }
+      /* Maximize print preview reading area on portrait mobile */
+      #printPreviewModal > div:not(.no-print) {
+        padding: 0.5rem !important;
+      }
+      #printPreviewPaper {
+        padding: 0.625rem !important;
+        min-height: auto !important;
+        border-radius: 0.75rem !important;
       }
     }
     .table-rounded {
@@ -175,10 +382,20 @@
       body.print-from-preview > *:not(#printPreviewModal) { display: none !important; }
       body.print-from-preview #printPreviewModal {
         position: static !important;
+        inset: auto !important;
         display: block !important;
         background: #fff !important;
         padding: 0 !important;
         overflow: visible !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      body.print-from-preview #printPreviewModal > div:not(.no-print) {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        height: auto !important;
+        max-height: none !important;
       }
       body.print-from-preview #printPreviewPaper {
         box-shadow: none !important;
@@ -186,8 +403,13 @@
         border-radius: 0 !important;
         max-width: none !important;
         width: 100% !important;
+        min-height: 0 !important;
+        overflow: visible !important;
         padding: 0 !important;
         margin: 0 !important;
+      }
+      body.print-from-preview #printPreviewPaper .overflow-x-auto {
+        overflow: visible !important;
       }
       .rekap-subtotal-row td { background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .rekap-group-header td { background: #e0f2fe !important; color: #0c4a6e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -447,24 +669,24 @@
         <div class="text-lg font-extrabold text-white mt-1 tabular-nums tracking-tight" id="sidebarTotalKg">0 kg</div>
         <div class="text-sky-200/80 tabular-nums" id="sidebarTotalKarton">0 karton</div>
       </div>
-      <div id="cloudStatusCard" class="bg-slate-950/25 border border-white/15 rounded-xl p-2.5 text-[11px] space-y-2 backdrop-blur-sm">
+      <div id="cloudStatusCard" class="bg-slate-950/30 border border-white/15 rounded-xl p-3 text-[11px] space-y-2.5 backdrop-blur-sm shadow-inner">
         <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 font-semibold text-sky-100 min-w-0">
-            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-white min-w-0">
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-300 ring-2 ring-white/20 shrink-0"></span>
             <span id="cloudStatusLabel" class="truncate">Mode Lokal</span>
           </span>
-          <button type="button" id="openFirebaseConfigBtn" title="Pengaturan Firebase" class="p-1 rounded-lg hover:bg-white/15 text-sky-200 hover:text-white transition shrink-0">
+          <button type="button" id="openFirebaseConfigBtn" title="Pengaturan Firebase" aria-label="Pengaturan Firebase" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sky-100 hover:text-white flex items-center justify-center transition shrink-0">
             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
           </button>
         </div>
-        <div id="cloudUserEmail" class="text-[10px] text-sky-200/80 truncate hidden"></div>
+        <div id="cloudUserEmail" class="text-[10.5px] text-sky-100/90 bg-white/10 rounded-lg px-2 py-1 truncate hidden"></div>
         <div class="flex gap-1.5">
-          <button type="button" id="openAuthModalBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white text-sky-900 hover:bg-sky-50 font-bold text-[11px] transition shadow-sm">
-            <i data-lucide="log-in" class="w-3 h-3"></i>
+          <button type="button" id="openAuthModalBtn" class="flex-1 h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-white text-sky-900 hover:bg-sky-50 font-bold text-[11px] transition shadow-sm">
+            <i data-lucide="log-in" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Login Cloud</span>
           </button>
-          <button type="button" id="logoutCloudBtn" class="hidden flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/30 text-rose-50 font-semibold text-[11px] transition">
-            <i data-lucide="log-out" class="w-3 h-3"></i>
+          <button type="button" id="logoutCloudBtn" class="hidden flex-1 h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-50 font-semibold text-[11px] transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Keluar</span>
           </button>
         </div>
@@ -542,9 +764,9 @@
             </div>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto shrink-0">
-            <input id="dashReportDate" type="date" class="w-full sm:w-auto rounded-xl border border-white/25 bg-white/95 text-slate-800 px-3 py-2 text-xs font-semibold shadow-sm focus:ring-2 focus:ring-cyan-300 outline-none" />
-            <button type="button" id="printDailyCombinedBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white text-sky-900 hover:bg-sky-50 text-xs font-bold shadow-sm transition">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <input id="dashReportDate" type="date" class="w-full sm:w-[165px] h-10 shrink-0 rounded-xl border border-white/25 bg-white/95 text-slate-800 px-3 text-xs font-semibold shadow-sm focus:ring-2 focus:ring-cyan-300 outline-none" />
+            <button type="button" id="printDailyCombinedBtn" class="w-full sm:w-auto h-10 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-white text-sky-900 hover:bg-sky-50 text-xs font-bold shadow-sm transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Pratinjau Laporan Harian</span>
             </button>
           </div>
@@ -710,12 +932,13 @@
             <input type="hidden" id="packingEditId" />
             <datalist id="productSuggestions"></datalist>
             <datalist id="productCodeSuggestions"></datalist>
+            <datalist id="productSizeSuggestions"></datalist>
 
             <!-- Data Utama (berlaku untuk semua baris) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="packDate" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Packing *</label>
-                <input id="packDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+                <input id="packDate" type="date" required class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
               </div>
               <div>
                 <label for="packOwner" class="block text-xs font-semibold text-slate-700 mb-1">Kategori Pemilik *</label>
@@ -742,17 +965,18 @@
                 </div>
               </div>
               <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left min-w-[760px]">
+                <table class="w-full text-xs text-left min-w-[900px]">
                   <thead class="bg-slate-50/70 text-slate-600 border-b border-slate-200 text-[11px] uppercase">
                     <tr>
                       <th class="px-2.5 py-2 w-8 text-center">#</th>
-                      <th class="px-2.5 py-2 w-28">Kode Barang</th>
-                      <th class="px-2.5 py-2 min-w-[165px]">Nama Barang / Ikan *</th>
+                      <th class="px-2.5 py-2 w-24">Kode</th>
+                      <th class="px-2.5 py-2 min-w-[155px]">Nama Barang / Ikan *</th>
                       <th class="px-2.5 py-2 w-28">Size / Grade</th>
-                      <th class="px-2.5 py-2 w-24 text-right">Jml MC *</th>
-                      <th class="px-2.5 py-2 w-28 text-right">Berat/MC (kg)</th>
+                      <th class="px-2.5 py-2 w-24">Kemasan</th>
+                      <th class="px-2.5 py-2 w-20 text-right">Jml</th>
+                      <th class="px-2.5 py-2 w-24 text-right">Berat/Satuan</th>
                       <th class="px-2.5 py-2 w-28 text-right">Total (kg) *</th>
-                      <th class="px-2.5 py-2 w-16 text-center">Aksi</th>
+                      <th class="px-2.5 py-2 w-24 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="multiPackBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -787,15 +1011,15 @@
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="packingDateFilter" type="date" title="Filter tanggal masuk" class="h-9 rounded-xl border border-slate-300 px-2.5 text-xs bg-white focus:ring-2 focus:ring-sky-500 outline-none" />
-              <button type="button" id="packingTodayBtn" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition">Hari Ini</button>
-              <button type="button" id="packingAllDateBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Semua Tgl</button>
-              <div class="relative flex-1 min-w-[160px] sm:max-w-[210px]">
+              <input id="packingDateFilter" type="date" title="Filter tanggal masuk" class="w-full sm:w-[155px] h-10 shrink-0 rounded-xl border border-slate-300 px-3 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+              <button type="button" id="packingTodayBtn" class="h-10 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">Hari Ini</button>
+              <button type="button" id="packingAllDateBtn" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">Semua Tgl</button>
+              <div class="relative flex-1 min-w-[160px] sm:max-w-[220px]">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="packingSearch" type="text" placeholder="Cari kode, barang, size..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                <input id="packingSearch" type="text" placeholder="Cari kode, barang, size..." class="w-full h-10 pl-8 pr-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
               </div>
-              <select id="packingOwnerFilter" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sky-500 outline-none"></select>
-              <select id="packingStatusFilter" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+              <select id="packingOwnerFilter" class="h-10 rounded-xl border border-slate-300 px-3 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"></select>
+              <select id="packingStatusFilter" class="h-10 rounded-xl border border-slate-300 px-3 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                 <option value="all">Semua Status</option>
                 <option value="active">Masih Tersedia</option>
                 <option value="empty">Habis Terkeluar</option>
@@ -845,26 +1069,22 @@
             <input type="hidden" id="keluarEditId" />
 
             <!-- Data Utama (berlaku untuk semua baris) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-              <div class="lg:col-span-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
                 <label for="outDate" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Keluar *</label>
-                <input id="outDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+                <input id="outDate" type="date" required class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
               </div>
-              <div class="lg:col-span-2">
+              <div>
                 <label for="outOwner" class="block text-xs font-semibold text-slate-700 mb-1">Kategori Pemilik *</label>
                 <select id="outOwner" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none"></select>
               </div>
-              <div class="sm:col-span-2 lg:col-span-2">
+              <div>
                 <label for="outDestination" class="block text-xs font-semibold text-slate-700 mb-1">Tujuan / Pembeli *</label>
-                <input id="outDestination" type="text" required placeholder="Cth: PT. Nusantara / Kontainer 01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+                <input id="outDestination" type="text" required placeholder="Cth: PT. Nusantara / Kontainer 01" class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
               </div>
-              <div class="lg:col-span-2">
-                <label for="outDocNo" class="block text-xs font-semibold text-slate-700 mb-1">No. Surat Jalan</label>
-                <input id="outDocNo" type="text" placeholder="Cth: SJ-2612-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
-              </div>
-              <div class="lg:col-span-4">
+              <div>
                 <label for="outNotes" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Catatan</label>
-                <input id="outNotes" type="text" placeholder="Cth: Truk box / nama supir / kondisi muatan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+                <input id="outNotes" type="text" placeholder="Cth: Truk box / nama supir" class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
               </div>
             </div>
 
@@ -883,17 +1103,17 @@
                 </div>
               </div>
               <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left min-w-[780px]">
+                <table class="w-full text-xs text-left min-w-[820px]">
                   <thead class="bg-slate-50/70 text-slate-600 border-b border-slate-200 text-[11px] uppercase">
                     <tr>
                       <th class="px-2.5 py-2 w-8 text-center">#</th>
-                      <th class="px-2.5 py-2 w-28">Kode Barang</th>
-                      <th class="px-2.5 py-2 min-w-[165px]">Nama Barang / Ikan *</th>
+                      <th class="px-2.5 py-2 w-24">Kode</th>
+                      <th class="px-2.5 py-2 min-w-[155px]">Nama Barang / Ikan *</th>
                       <th class="px-2.5 py-2 w-28">Size / Grade</th>
-                      <th class="px-2.5 py-2 w-24 text-right">Jml MC *</th>
-                      <th class="px-2.5 py-2 w-28 text-right">Berat/MC (kg)</th>
+                      <th class="px-2.5 py-2 w-24 text-right">Jml MC <span class="normal-case font-normal text-slate-400">(ops.)</span></th>
+                      <th class="px-2.5 py-2 w-24 text-right">Berat/MC <span class="normal-case font-normal text-slate-400">(ops.)</span></th>
                       <th class="px-2.5 py-2 w-28 text-right">Total (kg) *</th>
-                      <th class="px-2.5 py-2 w-16 text-center">Aksi</th>
+                      <th class="px-2.5 py-2 w-24 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="multiOutBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -928,14 +1148,14 @@
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="keluarDateFilter" type="date" title="Filter tanggal keluar" class="h-9 rounded-xl border border-slate-300 px-2.5 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none" />
-              <button type="button" id="keluarTodayBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition">Hari Ini</button>
-              <button type="button" id="keluarAllDateBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Semua Tgl</button>
-              <div class="relative flex-1 min-w-[160px] sm:max-w-[210px]">
+              <input id="keluarDateFilter" type="date" title="Filter tanggal keluar" class="w-full sm:w-[155px] h-10 shrink-0 rounded-xl border border-slate-300 px-3 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+              <button type="button" id="keluarTodayBtn" class="h-10 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">Hari Ini</button>
+              <button type="button" id="keluarAllDateBtn" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">Semua Tgl</button>
+              <div class="relative flex-1 min-w-[160px] sm:max-w-[220px]">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="keluarSearch" type="text" placeholder="Cari tujuan, SJ, barang..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
+                <input id="keluarSearch" type="text" placeholder="Cari tujuan, kode, barang..." class="w-full h-10 pl-8 pr-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
               </div>
-              <select id="keluarOwnerFilter" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none"></select>
+              <select id="keluarOwnerFilter" class="h-10 rounded-xl border border-slate-300 px-3 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none"></select>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -943,7 +1163,6 @@
               <thead class="uppercase tracking-wide text-[11px]">
                 <tr>
                   <th class="px-4 py-3">Tanggal</th>
-                  <th class="px-4 py-3">No. SJ</th>
                   <th class="px-4 py-3">Kode Barang</th>
                   <th class="px-4 py-3">Produk / Size</th>
                   <th class="px-4 py-3">Pemilik</th>
@@ -980,11 +1199,11 @@
               </div>
               <div>
                 <label for="rekapStartDate" class="block text-xs font-semibold text-slate-700 mb-1">Dari Tanggal</label>
-                <input id="rekapStartDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+                <input id="rekapStartDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
               </div>
               <div>
                 <label for="rekapEndDate" class="block text-xs font-semibold text-slate-700 mb-1">Sampai Tanggal</label>
-                <input id="rekapEndDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+                <input id="rekapEndDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1164,7 +1383,7 @@
           <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Master Data Barang / Jenis Ikan</h3>
-              <p class="text-xs text-slate-500">Daftar standar barang beserta size default dan berat per karton untuk mempercepat input packingan.</p>
+              <p class="text-xs text-slate-500">Satu kode barang dapat memiliki 2 jenis size atau lebih. Gunakan tombol <strong>+</strong> pada baris untuk menambah varian size.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative flex-1 sm:flex-initial">
@@ -1324,10 +1543,10 @@
       </div>
       <form id="productForm" class="space-y-3.5">
         <input type="hidden" id="productEditId" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
-            <label for="productCode" class="block text-xs font-semibold text-slate-700 mb-1">Kode Barang *</label>
-            <input id="productCode" type="text" required placeholder="BRG-001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-sky-500 outline-none" />
+            <label for="productCode" class="block text-xs font-semibold text-slate-700 mb-1 whitespace-nowrap">Kode Barang <span class="text-slate-400 font-normal">(ops.)</span></label>
+            <input id="productCode" type="text" placeholder="Cth: BRG-001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase placeholder:normal-case focus:ring-2 focus:ring-sky-500 outline-none" />
           </div>
           <div class="sm:col-span-2">
             <label for="productName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Barang / Jenis Ikan *</label>
@@ -1336,8 +1555,9 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="productSize" class="block text-xs font-semibold text-slate-700 mb-1">Size Default</label>
-            <input id="productSize" type="text" placeholder="100-150 g" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <label for="productSize" class="block text-xs font-semibold text-slate-700 mb-1">Size / Grade</label>
+            <input id="productSize" type="text" placeholder="100-150 g, 150 Up" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <p id="productSizeHint" class="text-[10px] text-slate-500 mt-1">1 kode bisa banyak size. Pisahkan dengan koma untuk tambah sekaligus.</p>
           </div>
           <div>
             <label for="productUnit" class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
@@ -1438,7 +1658,7 @@
         </div>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="p-4 sm:p-5 space-y-4">
         <div id="authNoConfigNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1.5">
           <div class="font-bold flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4 shrink-0 text-amber-600"></i>
@@ -1458,14 +1678,14 @@
         <form id="authForm" class="space-y-3">
           <div>
             <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-            <input id="authEmail" type="email" required autocomplete="email" placeholder="nama@perusahaan.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input id="authEmail" type="email" required autocomplete="email" placeholder="nama@perusahaan.com" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
               <label for="authPassword" class="block text-xs font-semibold text-slate-700">Password</label>
               <button type="button" id="authForgotBtn" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700">Lupa password?</button>
             </div>
-            <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
           </div>
           <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 font-medium"></div>
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
@@ -1474,7 +1694,7 @@
           </button>
         </form>
 
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
           <button type="button" id="authOpenConfigBtn" class="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-sky-700 transition">
             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
             <span>Pengaturan Firebase</span>
@@ -1508,7 +1728,7 @@
       <form id="firebaseConfigForm" class="space-y-3">
         <div>
           <label for="fbWorkspaceId" class="block text-xs font-semibold text-slate-700 mb-1">ID Workspace / Gudang *</label>
-          <input id="fbWorkspaceId" type="text" required placeholder="marindo-utama" value="marindo-utama" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-sky-500 outline-none" />
+          <input id="fbWorkspaceId" type="text" required placeholder="marindo-utama" value="marindo-utama" class="w-full h-10 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 text-xs font-mono focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
           <p class="text-[10px] text-slate-500 mt-0.5">Semua akun yang memakai ID Workspace sama akan melihat &amp; mengedit data stok yang sama secara real-time.</p>
         </div>
 
@@ -1551,13 +1771,13 @@ service cloud.firestore {
 
         <div id="fbConfigError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 font-medium"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="clearFbConfigBtn" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+          <button type="button" id="clearFbConfigBtn" class="w-full sm:w-auto h-10 px-3 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
             Putuskan Firebase
           </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" data-close-modal="firebaseConfigModal" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">
+          <div class="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+            <button type="button" data-close-modal="firebaseConfigModal" class="flex-1 sm:flex-none h-10 px-3.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Batal</button>
+            <button type="submit" class="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
               Simpan &amp; Hubungkan
             </button>
           </div>
@@ -1635,7 +1855,7 @@ service cloud.firestore {
           { id: 'prd-3', code: 'BRG-003', name: 'Tongkol', size: 'Up', unit: 'MC', stdKg: 10, notes: 'Hasil tangkapan armada' },
           { id: 'prd-4', code: 'BRG-004', name: 'Tenggiri', size: '2-3 kg', unit: 'MC', stdKg: 15, notes: 'Grade A / lokal' },
           { id: 'prd-5', code: 'BRG-005', name: 'Cumi-cumi', size: 'M / Grade A', unit: 'MC', stdKg: 10, notes: 'Packingan ekspor' },
-          { id: 'prd-6', code: 'BRG-006', name: 'Ikan Layang', size: '150 Up', unit: 'MC', stdKg: 10, notes: 'Ukuran besar / grade A' }
+          { id: 'prd-6', code: 'BRG-001', name: 'Ikan Layang', size: '150 Up', unit: 'MC', stdKg: 10, notes: 'Ukuran besar / grade A' }
         ],
         owners: [
           { id: 'own-1', code: 'PML-001', name: 'Milik Perusahaan', phone: '-', desc: 'Stok hasil produksi & pembelian internal', color: '#0284c7' },
@@ -1785,6 +2005,7 @@ service cloud.firestore {
       let fbDb = null;
       let fbUser = null;
       let fbUnsubSnapshot = null;
+      let fbUnsubAuth = null;
       let fbPushTimer = null;
       let fbApplyingRemote = false;
       let fbWorkspaceId = DEFAULT_FIREBASE_WORKSPACE;
@@ -1795,6 +2016,9 @@ service cloud.firestore {
           const raw = localStorage.getItem(FIREBASE_CONFIG_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
+            if (parsed && parsed.disabled) {
+              return null;
+            }
             if (parsed && parsed.config && parsed.config.apiKey && parsed.config.projectId) {
               return parsed;
             }
@@ -1819,7 +2043,7 @@ service cloud.firestore {
           return JSON.parse(objStr);
         } catch (_) {
           const normalized = objStr
-            .replace(/\/\/[^\n]*/g, '')
+            .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
             .replace(/\/\*[\s\S]*?\*\//g, '')
             .replace(/([,{]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
             .replace(/'([^']*)'/g, '"$1"')
@@ -1836,13 +2060,11 @@ service cloud.firestore {
         const logoutBtn = document.getElementById('logoutCloudBtn');
         const syncRow = document.getElementById('cloudManualSyncRow');
         const noCfgNotice = document.getElementById('authNoConfigNotice');
-        const gateNoCfgNotice = document.getElementById('gateNoConfigNotice');
         const gateDot = document.getElementById('gateStatusDot');
         const gateLabel = document.getElementById('gateStatusLabel');
         const hasCfg = Boolean(fbAuth && fbDb);
 
         if (noCfgNotice) noCfgNotice.classList.toggle('hidden', hasCfg);
-        if (gateNoCfgNotice) gateNoCfgNotice.classList.toggle('hidden', hasCfg);
 
         if (fbUser && hasCfg) {
           dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.8)]';
@@ -2018,7 +2240,11 @@ service cloud.firestore {
           }
           fbAuth = firebase.auth();
           fbDb = firebase.firestore();
-          fbAuth.onAuthStateChanged(user => {
+          if (typeof fbUnsubAuth === 'function') {
+            fbUnsubAuth();
+            fbUnsubAuth = null;
+          }
+          fbUnsubAuth = fbAuth.onAuthStateChanged(user => {
             fbUser = user || null;
             updateCloudUI();
             if (fbUser) {
@@ -2177,9 +2403,11 @@ service cloud.firestore {
 
       function computePackingBalances(maxDate = '') {
         const map = {};
-        const sortedPackings = [...state.packings].sort((a, b) =>
-          String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || ''))
-        );
+        const sortedPackings = [...state.packings]
+          .filter(pk => !maxDate || pk.date <= maxDate)
+          .sort((a, b) =>
+            String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || ''))
+          );
         sortedPackings.forEach(pk => {
           const inCartons = Number(pk.cartons) || 0;
           const inKg = Number(pk.totalKg) || 0;
@@ -2416,9 +2644,25 @@ service cloud.firestore {
 
         const codeDl = document.getElementById('productCodeSuggestions');
         if (codeDl) {
-          codeDl.innerHTML = (state.products || [])
-            .map(p => `<option value="${esc(p.code)}">${esc(p.name)}${p.size ? ' (' + esc(p.size) + ')' : ''}</option>`)
+          const codeMap = {};
+          (state.products || []).forEach(p => {
+            const c = String(p.code || '').trim().toUpperCase();
+            if (!c) return;
+            if (!codeMap[c]) codeMap[c] = { name: p.name || '', sizes: [] };
+            if (p.size && !codeMap[c].sizes.includes(p.size)) codeMap[c].sizes.push(p.size);
+          });
+          codeDl.innerHTML = Object.entries(codeMap)
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([c, info]) => `<option value="${esc(c)}">${esc(info.name)}${info.sizes.length ? ' — ' + esc(info.sizes.join(', ')) : ''}</option>`)
             .join('');
+        }
+        const sizeDl = document.getElementById('productSizeSuggestions');
+        if (sizeDl) {
+          const allSizes = [...new Set([
+            ...(state.products || []).map(p => (p.size || '').trim()),
+            ...state.packings.map(p => (p.size || '').trim())
+          ].filter(Boolean))].sort();
+          sizeDl.innerHTML = allSizes.map(s => `<option value="${esc(s)}"></option>`).join('');
         }
       }
 
@@ -2746,11 +2990,11 @@ service cloud.firestore {
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap tabular-nums">
                 <div class="font-semibold text-slate-800">${fmtKg(b.inKg)} kg</div>
-                <div class="text-[11px] text-slate-500">${fmtInt(b.inCartons)} MC</div>
+                <div class="text-[11px] text-slate-500">${(p.unit && p.unit !== 'MC' && !b.inCartons) ? `${esc(p.unit)}` : `${fmtInt(b.inCartons)} ${esc(p.unit || 'MC')}`}</div>
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap tabular-nums">
                 <div class="font-bold ${isEmpty ? 'text-slate-400' : 'text-sky-700'}">${fmtKg(b.remKg)} kg</div>
-                <div class="text-[11px] text-slate-500">${fmtInt(b.remCartons)} MC</div>
+                <div class="text-[11px] text-slate-500">${(p.unit && p.unit !== 'MC' && !b.inCartons) ? `${esc(p.unit)}` : `${fmtInt(b.remCartons)} ${esc(p.unit || 'MC')}`}</div>
               </td>
               <td class="px-4 py-3 text-center whitespace-nowrap">
                 ${isEmpty
@@ -2804,7 +3048,7 @@ service cloud.firestore {
         if (foot) {
           foot.innerHTML = `
             <tr>
-              <td colspan="6" class="px-4 py-2.5 text-right text-xs">TOTAL (${rows.length} baris${dateFilter ? ' • ' + fmtDate(dateFilter) : ''})</td>
+              <td colspan="5" class="px-4 py-2.5 text-right text-xs">TOTAL (${rows.length} baris${dateFilter ? ' • ' + fmtDate(dateFilter) : ''})</td>
               <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-amber-700">${fmtKg(totOutKg)} kg <span class="text-[10px] font-medium text-slate-500">(${fmtInt(totOutMc)} MC)</span></td>
               <td></td>
             </tr>
@@ -2813,14 +3057,13 @@ service cloud.firestore {
 
         const tbody = document.getElementById('keluarTableBody');
         if (rows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Belum ada riwayat stok keluar${dateFilter ? ' pada tanggal ' + fmtDate(dateFilter) : ''}.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-400">Belum ada riwayat stok keluar${dateFilter ? ' pada tanggal ' + fmtDate(dateFilter) : ''}.</td></tr>`;
           return;
         }
 
         tbody.innerHTML = rows.map(({ o, info, own }) => `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="px-4 py-3 whitespace-nowrap text-slate-600">${fmtDate(o.date)}</td>
-            <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-700">${esc(o.docNo || '-')}</td>
             <td class="px-4 py-3 whitespace-nowrap font-semibold text-amber-700">${esc(info.productCode)}</td>
             <td class="px-4 py-3">
               <div class="font-semibold text-slate-900">${esc(info.product)}</div>
@@ -2837,7 +3080,7 @@ service cloud.firestore {
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap tabular-nums">
               <div class="font-bold text-amber-600">${fmtKg(o.kg)} kg</div>
-              <div class="text-[11px] text-slate-500">${fmtInt(o.cartons)} MC</div>
+              <div class="text-[11px] text-slate-500">${o.cartons > 0 ? `${fmtInt(o.cartons)} MC` : '-'}</div>
             </td>
             <td class="px-4 py-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
@@ -3333,14 +3576,33 @@ service cloud.firestore {
 
       function renderMasterData() {
         const products = state.products || [];
-        document.getElementById('masterSummaryCount').textContent = `${products.length} barang • ${state.owners.length} pemilik`;
+        const codeCountMap = {};
+        const noCodeNameCountMap = {};
+        let noCodeCount = 0;
+        products.forEach(p => {
+          const c = String(p.code || '').trim().toUpperCase();
+          if (c) {
+            codeCountMap[c] = (codeCountMap[c] || 0) + 1;
+          } else {
+            noCodeCount++;
+            const n = String(p.name || '').trim().toLowerCase();
+            if (n) noCodeNameCountMap[n] = (noCodeNameCountMap[n] || 0) + 1;
+          }
+        });
+        const uniqueCodeCount = Object.keys(codeCountMap).length;
+        const noCodeText = noCodeCount > 0 ? ` (${noCodeCount} tanpa kode)` : '';
+        document.getElementById('masterSummaryCount').textContent = `${uniqueCodeCount} kode • ${products.length} varian/size${noCodeText} • ${state.owners.length} pemilik`;
 
         // Master Barang table
         const pq = (document.getElementById('masterProductSearch').value || '').trim().toLowerCase();
         const pRows = products.filter(p => {
           if (!pq) return true;
           return `${p.code || ''} ${p.name || ''} ${p.size || ''} ${p.notes || ''}`.toLowerCase().includes(pq);
-        }).sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+        }).sort((a, b) =>
+          String(a.code || '').localeCompare(String(b.code || '')) ||
+          String(a.name || '').localeCompare(String(b.name || '')) ||
+          String(a.size || '').localeCompare(String(b.size || ''))
+        );
 
         const pBody = document.getElementById('masterProductTableBody');
         if (pRows.length === 0) {
@@ -3349,15 +3611,25 @@ service cloud.firestore {
           pBody.innerHTML = pRows.map(p => {
             let remKg = 0;
             const pCode = String(p.code || '').trim().toUpperCase();
+            const pName = String(p.name || '').trim().toLowerCase();
+            const pSize = String(p.size || '').trim().toLowerCase();
+            const multiSizeCount = pCode ? (codeCountMap[pCode] || 1) : (noCodeNameCountMap[pName] || 1);
             state.packings.forEach(pk => {
               const pkCode = getProductCode(pk).toUpperCase();
-              if (pCode && pkCode === pCode) {
+              const pkName = String(pk.product || '').trim().toLowerCase();
+              const pkSize = String(pk.size || '').trim().toLowerCase();
+              const matchByCode = pCode && pkCode === pCode && (!pSize || pkSize === pSize);
+              const matchByName = !pCode && pName && pkName === pName && (!pSize || pkSize === pSize);
+              if (matchByCode || matchByName) {
                 remKg += getPackingBalance(pk.id).remKg;
               }
             });
             return `
               <tr class="hover:bg-slate-50/80 transition">
-                <td class="px-4 py-3 whitespace-nowrap font-semibold text-sky-700">${esc(p.code || '-')}</td>
+                <td class="px-4 py-3 whitespace-nowrap font-semibold text-sky-700">
+                  <span>${esc(p.code || '-')}</span>
+                  ${multiSizeCount > 1 ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-50 text-sky-700 border border-sky-200">${multiSizeCount} size</span>` : ''}
+                </td>
                 <td class="px-4 py-3 font-semibold text-slate-900">${esc(p.name)}</td>
                 <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(p.size || '-')}</td>
                 <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(p.unit || 'MC')}</td>
@@ -3366,6 +3638,9 @@ service cloud.firestore {
                 <td class="px-4 py-3 text-slate-500 max-w-xs truncate">${esc(p.notes || '-')}</td>
                 <td class="px-4 py-3 text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1">
+                    <button type="button" data-action="add-product-size" data-id="${esc(p.id)}" title="Tambah size lain untuk kode ini" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    </button>
                     <button type="button" data-action="edit-product" data-id="${esc(p.id)}" title="Edit barang" class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 transition">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
@@ -3484,22 +3759,72 @@ service cloud.firestore {
         });
       }
 
+      const PACK_UNIT_OPTIONS = ['MC', 'Karung', 'Pack', 'Box', 'Keranjang', 'Basket', 'Tray', 'Blok', 'Ekor', 'Pcs', 'Kg', 'Lainnya'];
+
+      function syncPackRowMode(tr) {
+        if (!tr) return;
+        const unitSel = tr.querySelector('[data-field="unit"]');
+        const mcInp = tr.querySelector('[data-field="cartons"]');
+        const perInp = tr.querySelector('[data-field="kgPerCarton"]');
+        const totalInp = tr.querySelector('[data-field="totalKg"]');
+        const unit = (unitSel?.value || 'MC').trim();
+        const isMc = unit.toUpperCase() === 'MC';
+
+        if (isMc) {
+          if (mcInp) {
+            mcInp.min = '1';
+            mcInp.placeholder = '0';
+          }
+          if (perInp) {
+            perInp.placeholder = '10';
+            perInp.classList.remove('bg-slate-100', 'text-slate-400');
+          }
+          if (totalInp) {
+            totalInp.classList.remove('border-amber-400', 'bg-amber-50/50', 'text-amber-900', 'focus:ring-amber-500');
+            totalInp.classList.add('border-emerald-300', 'bg-emerald-50/40', 'text-emerald-900', 'focus:ring-emerald-500');
+            totalInp.title = 'Otomatis: Jml × Berat/MC (tetap bisa diubah manual)';
+            totalInp.placeholder = '0';
+          }
+        } else {
+          if (mcInp) {
+            mcInp.min = '0';
+            mcInp.placeholder = unit.toLowerCase() === 'kg' ? '-' : 'Ops.';
+          }
+          if (perInp) {
+            perInp.placeholder = 'Manual';
+            perInp.classList.add('bg-slate-100', 'text-slate-400');
+          }
+          if (totalInp) {
+            totalInp.classList.remove('border-emerald-300', 'bg-emerald-50/40', 'text-emerald-900', 'focus:ring-emerald-500');
+            totalInp.classList.add('border-amber-400', 'bg-amber-50/50', 'text-amber-900', 'focus:ring-amber-500');
+            totalInp.title = `Kemasan ${unit}: isi manual Total (kg)`;
+            totalInp.placeholder = 'Manual kg';
+          }
+        }
+      }
+
       function updateMultiPackSummary() {
         const rows = Array.from(document.querySelectorAll('#multiPackBody tr'));
-        let filled = 0, totalMc = 0, totalKg = 0;
+        let filled = 0, totalMc = 0, nonMcRows = 0, totalKg = 0;
         rows.forEach(tr => {
           const prod = tr.querySelector('[data-field="product"]').value.trim();
+          const unit = (tr.querySelector('[data-field="unit"]')?.value || 'MC').trim();
           const mc = parseInt(tr.querySelector('[data-field="cartons"]').value, 10) || 0;
           const kg = parseFloat(tr.querySelector('[data-field="totalKg"]').value) || 0;
           if (prod || mc > 0 || kg > 0) {
             filled++;
-            totalMc += mc;
+            if (unit.toUpperCase() === 'MC') {
+              totalMc += mc;
+            } else {
+              nonMcRows++;
+            }
             totalKg += kg;
           }
         });
         const isEdit = Boolean(document.getElementById('packingEditId').value);
+        const nonMcText = nonMcRows > 0 ? ` • ${nonMcRows} non-MC (manual)` : '';
         document.getElementById('multiPackSummary').textContent =
-          `${filled} baris terisi • ${fmtInt(totalMc)} MC • ${fmtKg(totalKg)} kg`;
+          `${filled} baris terisi • ${fmtInt(totalMc)} MC${nonMcText} • ${fmtKg(totalKg)} kg`;
         const submitSpan = document.querySelector('#packingSubmitBtn span');
         if (submitSpan) {
           submitSpan.textContent = isEdit
@@ -3508,50 +3833,68 @@ service cloud.firestore {
         }
       }
 
-      function addMultiPackRow(data = null) {
+      function addMultiPackRow(data = null, insertAfterTr = null) {
         const tbody = document.getElementById('multiPackBody');
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/60';
         const codeVal = data ? (data.productCode || '') : '';
         const prodVal = data ? (data.product || '') : '';
         const sizeVal = data ? (data.size || '') : '';
+        const unitVal = data && data.unit ? String(data.unit).trim() : 'MC';
         const mcVal = data && data.cartons ? data.cartons : '';
         const perVal = data && data.kgPerCarton ? data.kgPerCarton : '';
         const totalVal = data && data.totalKg ? data.totalKg : '';
 
+        const unitOpts = PACK_UNIT_OPTIONS.includes(unitVal) ? PACK_UNIT_OPTIONS : [...PACK_UNIT_OPTIONS, unitVal];
+        const unitOptionsHtml = unitOpts.map(u => `<option value="${esc(u)}" ${u === unitVal ? 'selected' : ''}>${esc(u)}</option>`).join('');
+
         tr.innerHTML = `
           <td class="row-num px-2.5 py-2 text-center text-slate-400 font-medium">1</td>
-          <td class="px-2 py-1.5">
+          <td class="px-1.5 py-1.5">
             <input type="text" data-field="productCode" value="${esc(codeVal)}" list="productCodeSuggestions" placeholder="BRG-..." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs uppercase focus:ring-2 focus:ring-sky-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5">
+          <td class="px-1.5 py-1.5">
             <input type="text" data-field="product" value="${esc(prodVal)}" list="productSuggestions" placeholder="Pilih / ketik ikan..." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5">
-            <input type="text" data-field="size" value="${esc(sizeVal)}" placeholder="Size/Grade" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+          <td class="px-1.5 py-1.5">
+            <input type="text" data-field="size" value="${esc(sizeVal)}" list="productSizeSuggestions" placeholder="Size/Grade" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5">
-            <input type="number" min="1" step="1" data-field="cartons" value="${esc(mcVal)}" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
+          <td class="px-1.5 py-1.5">
+            <select data-field="unit" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+              ${unitOptionsHtml}
+            </select>
           </td>
-          <td class="px-2 py-1.5">
+          <td class="px-1.5 py-1.5">
+            <input type="number" min="0" step="1" data-field="cartons" value="${esc(mcVal)}" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
+          </td>
+          <td class="px-1.5 py-1.5">
             <input type="number" min="0" step="0.01" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="10" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5">
+          <td class="px-1.5 py-1.5">
             <input type="number" min="0.01" step="0.01" data-field="totalKg" value="${esc(totalVal)}" placeholder="0" class="w-full rounded-lg border border-emerald-300 bg-emerald-50/40 px-2 py-1.5 text-xs text-right font-semibold text-emerald-900 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5 text-center whitespace-nowrap">
-            <button type="button" data-action="dup-multi-row" title="Duplikat baris (jenis sama, beda size)" class="p-1 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" data-action="remove-multi-row" title="Hapus baris" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
+          <td class="px-1.5 py-1.5 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-0.5">
+              <button type="button" data-action="add-size-row" title="Tambah size lain untuk barang ini (baris di bawah)" class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[10px] font-semibold transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Size</span>
+              </button>
+              <button type="button" data-action="remove-multi-row" title="Hapus baris" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </td>
         `;
-        tbody.appendChild(tr);
+        if (insertAfterTr && insertAfterTr.parentNode === tbody) {
+          insertAfterTr.insertAdjacentElement('afterend', tr);
+        } else {
+          tbody.appendChild(tr);
+        }
+        syncPackRowMode(tr);
         renumberMultiRows();
         updateMultiPackSummary();
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        return tr;
       }
 
       function resetPackingForm() {
@@ -3590,22 +3933,26 @@ service cloud.firestore {
           const productCode = tr.querySelector('[data-field="productCode"]').value.trim().toUpperCase();
           const product = tr.querySelector('[data-field="product"]').value.trim();
           const size = tr.querySelector('[data-field="size"]').value.trim();
+          const unit = (tr.querySelector('[data-field="unit"]')?.value || 'MC').trim();
+          const isMc = unit.toUpperCase() === 'MC';
           const cartons = parseInt(tr.querySelector('[data-field="cartons"]').value, 10) || 0;
           const kgPerCarton = parseFloat(tr.querySelector('[data-field="kgPerCarton"]').value) || 0;
           const totalKg = parseFloat(tr.querySelector('[data-field="totalKg"]').value) || 0;
 
-          if (!product || cartons < 1 || totalKg <= 0) {
-            showToast('Lengkapi nama barang, jumlah MC, dan total kg dengan benar.', 'error');
+          if (!product || totalKg <= 0 || (isMc && cartons < 1)) {
+            showToast(isMc
+              ? 'Lengkapi nama barang, jumlah MC, dan total kg dengan benar.'
+              : 'Lengkapi nama barang dan isi manual total kg dengan benar.', 'error');
             return;
           }
           const pk = state.packings.find(p => p.id === editId);
           if (!pk) return;
           const bal = getPackingBalance(editId);
-          if (totalKg < bal.outKg || cartons < bal.outCartons) {
-            showToast(`Tidak boleh lebih kecil dari stok yang sudah keluar (${fmtInt(bal.outCartons)} MC / ${fmtKg(bal.outKg)} kg).`, 'error');
+          if (totalKg < bal.outKg || (isMc && cartons < bal.outCartons)) {
+            showToast(`Tidak boleh lebih kecil dari stok yang sudah keluar (${fmtInt(bal.outCartons)} ${esc(pk.unit || 'MC')} / ${fmtKg(bal.outKg)} kg).`, 'error');
             return;
           }
-          Object.assign(pk, { date, ownerId, productCode, product, size, cartons, kgPerCarton, totalKg, location, notes });
+          Object.assign(pk, { date, ownerId, productCode, product, size, unit, manualTotal: !isMc, cartons, kgPerCarton: isMc ? kgPerCarton : 0, totalKg, location, notes });
           showToast(`Data ${product} berhasil diperbarui.`);
           saveState();
           resetPackingForm();
@@ -3616,25 +3963,33 @@ service cloud.firestore {
         // Multi-insert mode
         const entries = [];
         let invalidRow = -1;
+        let invalidMsg = '';
         domRows.forEach((tr, idx) => {
           const productCode = tr.querySelector('[data-field="productCode"]').value.trim().toUpperCase();
           const product = tr.querySelector('[data-field="product"]').value.trim();
           const size = tr.querySelector('[data-field="size"]').value.trim();
+          const unit = (tr.querySelector('[data-field="unit"]')?.value || 'MC').trim();
+          const isMc = unit.toUpperCase() === 'MC';
           const cartons = parseInt(tr.querySelector('[data-field="cartons"]').value, 10) || 0;
           const kgPerCarton = parseFloat(tr.querySelector('[data-field="kgPerCarton"]').value) || 0;
           const totalKg = parseFloat(tr.querySelector('[data-field="totalKg"]').value) || 0;
 
           if (!productCode && !product && cartons === 0 && totalKg === 0 && !size) return;
 
-          if (!product || cartons < 1 || totalKg <= 0) {
-            if (invalidRow === -1) invalidRow = idx + 1;
+          if (!product || totalKg <= 0 || (isMc && cartons < 1)) {
+            if (invalidRow === -1) {
+              invalidRow = idx + 1;
+              invalidMsg = isMc
+                ? `Baris #${invalidRow} belum lengkap (wajib isi Barang, Jml MC, dan Total kg).`
+                : `Baris #${invalidRow} belum lengkap (kemasan ${unit}: wajib isi Barang dan Total kg manual).`;
+            }
             return;
           }
-          entries.push({ id: uid('pk'), date, lot: '', ownerId, productCode, product, size, cartons, kgPerCarton, totalKg, location, notes });
+          entries.push({ id: uid('pk'), date, lot: '', ownerId, productCode, product, size, unit, manualTotal: !isMc, cartons, kgPerCarton: isMc ? kgPerCarton : 0, totalKg, location, notes });
         });
 
         if (invalidRow !== -1) {
-          showToast(`Baris #${invalidRow} belum lengkap (wajib isi Barang, MC, dan Total kg).`, 'error');
+          showToast(invalidMsg, 'error');
           return;
         }
         if (entries.length === 0) {
@@ -3664,7 +4019,7 @@ service cloud.firestore {
 
       function updateMultiOutSummary() {
         const rows = Array.from(document.querySelectorAll('#multiOutBody tr'));
-        let filled = 0, totalMc = 0, totalKg = 0;
+        let filled = 0, totalMc = 0, manualRows = 0, totalKg = 0;
         rows.forEach(tr => {
           const prod = tr.querySelector('[data-field="product"]').value.trim();
           const mc = parseInt(tr.querySelector('[data-field="cartons"]').value, 10) || 0;
@@ -3672,12 +4027,14 @@ service cloud.firestore {
           if (prod || mc > 0 || kg > 0) {
             filled++;
             totalMc += mc;
+            if (mc === 0 && kg > 0) manualRows++;
             totalKg += kg;
           }
         });
         const isEdit = Boolean(document.getElementById('keluarEditId').value);
+        const manualText = manualRows > 0 ? ` • ${manualRows} manual kg` : '';
         document.getElementById('multiOutSummary').textContent =
-          `${filled} baris terisi • ${fmtInt(totalMc)} MC • ${fmtKg(totalKg)} kg`;
+          `${filled} baris terisi • ${fmtInt(totalMc)} MC${manualText} • ${fmtKg(totalKg)} kg`;
         const submitSpan = document.querySelector('#keluarSubmitBtn span');
         if (submitSpan) {
           submitSpan.textContent = isEdit
@@ -3686,7 +4043,7 @@ service cloud.firestore {
         }
       }
 
-      function addMultiOutRow(data = null) {
+      function addMultiOutRow(data = null, insertAfterTr = null) {
         const tbody = document.getElementById('multiOutBody');
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-amber-50/30';
@@ -3699,39 +4056,47 @@ service cloud.firestore {
 
         tr.innerHTML = `
           <td class="out-row-num px-2.5 py-2 text-center text-slate-400 font-medium">1</td>
-          <td class="px-2 py-1.5 align-top">
+          <td class="px-1.5 py-1.5 align-top">
             <input type="text" data-field="productCode" value="${esc(codeVal)}" list="productCodeSuggestions" placeholder="BRG-..." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs uppercase focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5 align-top">
+          <td class="px-1.5 py-1.5 align-top">
             <input type="text" data-field="product" value="${esc(prodVal)}" list="productSuggestions" placeholder="Pilih / ketik ikan..." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
             <div class="out-stock-hint text-[10px] mt-0.5 text-slate-400 tabular-nums"></div>
           </td>
-          <td class="px-2 py-1.5 align-top">
-            <input type="text" data-field="size" value="${esc(sizeVal)}" placeholder="Size/Grade" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
+          <td class="px-1.5 py-1.5 align-top">
+            <input type="text" data-field="size" value="${esc(sizeVal)}" list="productSizeSuggestions" placeholder="Size/Grade" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5 align-top">
-            <input type="number" min="1" step="1" data-field="cartons" value="${esc(mcVal)}" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+          <td class="px-1.5 py-1.5 align-top">
+            <input type="number" min="0" step="1" data-field="cartons" value="${esc(mcVal)}" placeholder="Ops." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5 align-top">
-            <input type="number" min="0" step="0.01" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="10" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+          <td class="px-1.5 py-1.5 align-top">
+            <input type="number" min="0" step="0.01" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="Ops." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5 align-top">
-            <input type="number" min="0.01" step="0.01" data-field="totalKg" value="${esc(totalVal)}" placeholder="0" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-2 py-1.5 text-xs text-right font-semibold text-amber-900 tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+          <td class="px-1.5 py-1.5 align-top">
+            <input type="number" min="0.01" step="0.01" data-field="totalKg" value="${esc(totalVal)}" placeholder="Manual kg" title="Otomatis dari Jml MC × Berat/MC, atau langsung isi manual Total (kg)" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-2 py-1.5 text-xs text-right font-semibold text-amber-900 tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
-          <td class="px-2 py-1.5 text-center whitespace-nowrap align-top">
-            <button type="button" data-action="dup-multi-out-row" title="Duplikat baris (jenis sama, beda size)" class="p-1 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" data-action="remove-multi-out-row" title="Hapus baris" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
+          <td class="px-1.5 py-1.5 text-center whitespace-nowrap align-top">
+            <div class="inline-flex items-center gap-0.5">
+              <button type="button" data-action="add-out-size-row" title="Tambah size lain untuk barang ini (baris di bawah)" class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[10px] font-semibold transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Size</span>
+              </button>
+              <button type="button" data-action="remove-multi-out-row" title="Hapus baris" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </td>
         `;
-        tbody.appendChild(tr);
+        if (insertAfterTr && insertAfterTr.parentNode === tbody) {
+          insertAfterTr.insertAdjacentElement('afterend', tr);
+        } else {
+          tbody.appendChild(tr);
+        }
         renumberMultiOutRows();
         updateMultiOutSummary();
         updateAllOutRowStockHints();
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        return tr;
       }
 
       function resetKeluarForm() {
@@ -3755,7 +4120,7 @@ service cloud.firestore {
         const date = document.getElementById('outDate').value;
         const ownerId = document.getElementById('outOwner').value;
         const destination = document.getElementById('outDestination').value.trim();
-        const docNo = document.getElementById('outDocNo').value.trim().toUpperCase();
+        const docNo = '';
         const notes = document.getElementById('outNotes').value.trim();
 
         if (!date || !ownerId || !destination) {
@@ -3775,8 +4140,8 @@ service cloud.firestore {
           const kgPerCarton = parseFloat(tr.querySelector('[data-field="kgPerCarton"]').value) || 0;
           const kg = parseFloat(tr.querySelector('[data-field="totalKg"]').value) || 0;
 
-          if (!product || cartons < 1 || kg <= 0) {
-            showToast('Lengkapi nama barang, jumlah MC, dan total kg dengan benar.', 'error');
+          if (!product || kg <= 0) {
+            showToast('Lengkapi nama barang dan isi total kg dengan benar.', 'error');
             return;
           }
           const bal = getAvailableStockForItem(ownerId, productCode, product, size, editId);
@@ -3784,13 +4149,13 @@ service cloud.firestore {
             showToast(`Berat keluar ${product} melebihi sisa stok (${fmtKg(bal.remKg)} kg).`, 'error');
             return;
           }
-          if (cartons > bal.remMc) {
+          if (cartons > 0 && cartons > bal.remMc) {
             showToast(`Jumlah MC keluar ${product} melebihi sisa stok (${fmtInt(bal.remMc)} MC).`, 'error');
             return;
           }
           const ob = state.outbounds.find(o => o.id === editId);
           if (!ob) return;
-          Object.assign(ob, { date, docNo, ownerId, productCode, product, size, cartons, kgPerCarton, kg, destination, notes });
+          Object.assign(ob, { date, ownerId, productCode, product, size, cartons, kgPerCarton, kg, destination, notes });
           delete ob.packingId;
           saveState();
           resetKeluarForm();
@@ -3811,7 +4176,7 @@ service cloud.firestore {
           const kg = parseFloat(tr.querySelector('[data-field="totalKg"]').value) || 0;
 
           if (!productCode && !product && cartons === 0 && kg === 0 && !size) return;
-          if (!product || cartons < 1 || kg <= 0) {
+          if (!product || kg <= 0) {
             if (invalidRow === -1) invalidRow = idx + 1;
             return;
           }
@@ -3819,7 +4184,7 @@ service cloud.firestore {
         });
 
         if (invalidRow !== -1) {
-          showToast(`Baris #${invalidRow} belum lengkap (wajib isi Barang, MC, dan Total kg).`, 'error');
+          showToast(`Baris #${invalidRow} belum lengkap (wajib isi Barang dan Total kg).`, 'error');
           return;
         }
         if (entries.length === 0) {
@@ -3843,7 +4208,7 @@ service cloud.firestore {
             showToast(`Baris #${req.rowNum} (${req.product}${req.size ? ' ' + req.size : ''}): total keluar ${fmtKg(req.sumKg)} kg melebihi sisa stok (${fmtKg(bal.remKg)} kg).`, 'error');
             return;
           }
-          if (req.sumMc > bal.remMc) {
+          if (req.sumMc > 0 && req.sumMc > bal.remMc) {
             showToast(`Baris #${req.rowNum} (${req.product}${req.size ? ' ' + req.size : ''}): total keluar ${fmtInt(req.sumMc)} MC melebihi sisa stok (${fmtInt(bal.remMc)} MC).`, 'error');
             return;
           }
@@ -3997,11 +4362,44 @@ service cloud.firestore {
         document.getElementById('addMulti5RowsBtn').addEventListener('click', () => {
           for (let i = 0; i < 5; i++) addMultiPackRow();
         });
+        const updateDynamicSizeDatalist = (tr) => {
+          const sizeDl = document.getElementById('productSizeSuggestions');
+          if (!sizeDl || !tr) return;
+          const code = (tr.querySelector('[data-field="productCode"]')?.value || '').trim().toLowerCase();
+          const name = (tr.querySelector('[data-field="product"]')?.value || '').trim().toLowerCase();
+          let sizes = [];
+          if (code) {
+            sizes = (state.products || [])
+              .filter(p => String(p.code || '').trim().toLowerCase() === code)
+              .map(p => (p.size || '').trim())
+              .filter(Boolean);
+          } else if (name) {
+            sizes = (state.products || [])
+              .filter(p => String(p.name || '').trim().toLowerCase() === name)
+              .map(p => (p.size || '').trim())
+              .filter(Boolean);
+          }
+          if (sizes.length === 0) {
+            sizes = [
+              ...(state.products || []).map(p => (p.size || '').trim()),
+              ...state.packings.map(p => (p.size || '').trim())
+            ].filter(Boolean);
+          }
+          sizeDl.innerHTML = [...new Set(sizes)].sort().map(s => `<option value="${esc(s)}"></option>`).join('');
+        };
+        document.getElementById('multiPackBody').addEventListener('focusin', e => {
+          if (e.target.dataset.field === 'size') updateDynamicSizeDatalist(e.target.closest('tr'));
+        });
+        document.getElementById('multiOutBody').addEventListener('focusin', e => {
+          if (e.target.dataset.field === 'size') updateDynamicSizeDatalist(e.target.closest('tr'));
+        });
         document.getElementById('multiPackBody').addEventListener('input', e => {
           const tr = e.target.closest('tr');
           if (!tr) return;
           const field = e.target.dataset.field;
-          if (field === 'cartons' || field === 'kgPerCarton') {
+          const unit = (tr.querySelector('[data-field="unit"]')?.value || 'MC').trim();
+          const isMc = unit.toUpperCase() === 'MC';
+          if (isMc && (field === 'cartons' || field === 'kgPerCarton')) {
             const mc = parseFloat(tr.querySelector('[data-field="cartons"]').value) || 0;
             const per = parseFloat(tr.querySelector('[data-field="kgPerCarton"]').value) || 0;
             if (mc > 0 && per > 0) {
@@ -4017,53 +4415,113 @@ service cloud.firestore {
           const codeInp = tr.querySelector('[data-field="productCode"]');
           const prodInp = tr.querySelector('[data-field="product"]');
           const sizeInp = tr.querySelector('[data-field="size"]');
+          const unitSel = tr.querySelector('[data-field="unit"]');
           const perInp = tr.querySelector('[data-field="kgPerCarton"]');
           const mcInp = tr.querySelector('[data-field="cartons"]');
+          const totalInp = tr.querySelector('[data-field="totalKg"]');
+
+          if (field === 'unit') {
+            syncPackRowMode(tr);
+            const isMcNow = (unitSel.value || 'MC').trim().toUpperCase() === 'MC';
+            if (isMcNow) {
+              const mc = parseFloat(mcInp.value) || 0;
+              const per = parseFloat(perInp.value) || 0;
+              if (mc > 0 && per > 0) totalInp.value = Math.round(mc * per * 100) / 100;
+            } else {
+              totalInp.focus();
+              showToast(`Kemasan ${unitSel.value}: silakan isi Total (kg) secara manual.`, 'info');
+            }
+            updateMultiPackSummary();
+            return;
+          }
 
           let match = null;
           if (field === 'productCode') {
             const c = e.target.value.trim().toLowerCase();
-            match = (state.products || []).find(p => String(p.code || '').trim().toLowerCase() === c);
-            if (match) {
+            const matches = c ? (state.products || []).filter(p => String(p.code || '').trim().toLowerCase() === c) : [];
+            if (matches.length === 1) {
+              match = matches[0];
               prodInp.value = match.name || '';
               sizeInp.value = match.size || '';
               if (match.stdKg > 0) perInp.value = match.stdKg;
+            } else if (matches.length > 1) {
+              match = matches[0];
+              prodInp.value = match.name || '';
+              const curSize = sizeInp.value.trim().toLowerCase();
+              const exactSize = matches.find(p => String(p.size || '').trim().toLowerCase() === curSize);
+              if (exactSize) {
+                match = exactSize;
+                if (match.stdKg > 0) perInp.value = match.stdKg;
+              } else {
+                sizeInp.value = '';
+                if (match.stdKg > 0 && !perInp.value) perInp.value = match.stdKg;
+                showToast(`Kode ${e.target.value.trim().toUpperCase()} punya ${matches.length} size. Silakan pilih di kolom Size atau klik "+ Size".`, 'info');
+              }
             }
           } else if (field === 'product' || field === 'size') {
+            const c = codeInp.value.trim().toLowerCase();
             const pName = prodInp.value.trim().toLowerCase();
             const pSize = sizeInp.value.trim().toLowerCase();
             match = (state.products || []).find(p =>
+              c && String(p.code || '').trim().toLowerCase() === c &&
+              String(p.size || '').trim().toLowerCase() === pSize
+            ) || (state.products || []).find(p =>
               String(p.name || '').trim().toLowerCase() === pName &&
               String(p.size || '').trim().toLowerCase() === pSize
             ) || (state.products || []).find(p => String(p.name || '').trim().toLowerCase() === pName);
             if (match) {
               if (!codeInp.value.trim() && match.code) codeInp.value = match.code;
+              if (field === 'size' && !prodInp.value.trim() && match.name) prodInp.value = match.name;
               if (field === 'product' && !sizeInp.value.trim() && match.size) sizeInp.value = match.size;
-              if (!perInp.value && match.stdKg > 0) perInp.value = match.stdKg;
+              if (match.stdKg > 0 && (field === 'size' || !perInp.value)) perInp.value = match.stdKg;
             }
           }
           if (match) {
-            const mc = parseFloat(mcInp.value) || 0;
-            const per = parseFloat(perInp.value) || 0;
-            if (mc > 0 && per > 0) {
-              tr.querySelector('[data-field="totalKg"]').value = Math.round(mc * per * 100) / 100;
+            if (match.unit && unitSel) {
+              const u = String(match.unit).trim();
+              if (u && !Array.from(unitSel.options).some(opt => opt.value === u)) {
+                const opt = document.createElement('option');
+                opt.value = u;
+                opt.textContent = u;
+                unitSel.appendChild(opt);
+              }
+              if (u) {
+                unitSel.value = u;
+                syncPackRowMode(tr);
+              }
+            }
+            const isMc = (unitSel?.value || 'MC').trim().toUpperCase() === 'MC';
+            if (isMc) {
+              const mc = parseFloat(mcInp.value) || 0;
+              const per = parseFloat(perInp.value) || 0;
+              if (mc > 0 && per > 0) {
+                totalInp.value = Math.round(mc * per * 100) / 100;
+              }
             }
           }
           updateMultiPackSummary();
         });
         document.getElementById('multiPackBody').addEventListener('click', e => {
-          const dupBtn = e.target.closest('button[data-action="dup-multi-row"]');
-          if (dupBtn) {
-            const tr = dupBtn.closest('tr');
-            addMultiPackRow({
-              productCode: '',
+          const addSizeBtn = e.target.closest('button[data-action="add-size-row"]');
+          if (addSizeBtn) {
+            const tr = addSizeBtn.closest('tr');
+            const curUnit = (tr.querySelector('[data-field="unit"]')?.value || 'MC').trim();
+            const isMc = curUnit.toUpperCase() === 'MC';
+            const newTr = addMultiPackRow({
+              productCode: tr.querySelector('[data-field="productCode"]').value,
               product: tr.querySelector('[data-field="product"]').value,
               size: '',
+              unit: curUnit,
               cartons: '',
-              kgPerCarton: tr.querySelector('[data-field="kgPerCarton"]').value,
+              kgPerCarton: isMc ? tr.querySelector('[data-field="kgPerCarton"]').value : '',
               totalKg: ''
-            });
-            showToast('Baris diduplikat — silakan isi size/grade berbeda.', 'info');
+            }, tr);
+            const sizeInp = newTr.querySelector('[data-field="size"]');
+            if (sizeInp) {
+              updateDynamicSizeDatalist(newTr);
+              sizeInp.focus();
+            }
+            showToast('Baris size baru ditambahkan di bawah barang ini.', 'info');
             return;
           }
           const btn = e.target.closest('button[data-action="remove-multi-row"]');
@@ -4103,6 +4561,7 @@ service cloud.firestore {
               productCode: getProductCode(pk) === '-' ? '' : getProductCode(pk),
               product: pk.product,
               size: pk.size || '',
+              unit: pk.unit || 'MC',
               cartons: pk.cartons,
               kgPerCarton: pk.kgPerCarton || '',
               totalKg: pk.totalKg
@@ -4159,23 +4618,42 @@ service cloud.firestore {
           let match = null;
           if (field === 'productCode') {
             const c = e.target.value.trim().toLowerCase();
-            match = (state.products || []).find(p => String(p.code || '').trim().toLowerCase() === c);
-            if (match) {
+            const matches = c ? (state.products || []).filter(p => String(p.code || '').trim().toLowerCase() === c) : [];
+            if (matches.length === 1) {
+              match = matches[0];
               prodInp.value = match.name || '';
               sizeInp.value = match.size || '';
               if (match.stdKg > 0) perInp.value = match.stdKg;
+            } else if (matches.length > 1) {
+              match = matches[0];
+              prodInp.value = match.name || '';
+              const curSize = sizeInp.value.trim().toLowerCase();
+              const exactSize = matches.find(p => String(p.size || '').trim().toLowerCase() === curSize);
+              if (exactSize) {
+                match = exactSize;
+                if (match.stdKg > 0) perInp.value = match.stdKg;
+              } else {
+                sizeInp.value = '';
+                if (match.stdKg > 0 && !perInp.value) perInp.value = match.stdKg;
+                showToast(`Kode ${e.target.value.trim().toUpperCase()} punya ${matches.length} size. Silakan pilih di kolom Size.`, 'info');
+              }
             }
           } else if (field === 'product' || field === 'size') {
+            const c = codeInp.value.trim().toLowerCase();
             const pName = prodInp.value.trim().toLowerCase();
             const pSize = sizeInp.value.trim().toLowerCase();
             match = (state.products || []).find(p =>
+              c && String(p.code || '').trim().toLowerCase() === c &&
+              String(p.size || '').trim().toLowerCase() === pSize
+            ) || (state.products || []).find(p =>
               String(p.name || '').trim().toLowerCase() === pName &&
               String(p.size || '').trim().toLowerCase() === pSize
             ) || (state.products || []).find(p => String(p.name || '').trim().toLowerCase() === pName);
             if (match) {
               if (!codeInp.value.trim() && match.code) codeInp.value = match.code;
+              if (field === 'size' && !prodInp.value.trim() && match.name) prodInp.value = match.name;
               if (field === 'product' && !sizeInp.value.trim() && match.size) sizeInp.value = match.size;
-              if (!perInp.value && match.stdKg > 0) perInp.value = match.stdKg;
+              if (match.stdKg > 0 && (field === 'size' || !perInp.value)) perInp.value = match.stdKg;
             }
           }
           if (match) {
@@ -4189,18 +4667,23 @@ service cloud.firestore {
           updateMultiOutSummary();
         });
         document.getElementById('multiOutBody').addEventListener('click', e => {
-          const dupBtn = e.target.closest('button[data-action="dup-multi-out-row"]');
-          if (dupBtn) {
-            const tr = dupBtn.closest('tr');
-            addMultiOutRow({
-              productCode: '',
+          const addSizeBtn = e.target.closest('button[data-action="add-out-size-row"]');
+          if (addSizeBtn) {
+            const tr = addSizeBtn.closest('tr');
+            const newTr = addMultiOutRow({
+              productCode: tr.querySelector('[data-field="productCode"]').value,
               product: tr.querySelector('[data-field="product"]').value,
               size: '',
               cartons: '',
               kgPerCarton: tr.querySelector('[data-field="kgPerCarton"]').value,
               kg: ''
-            });
-            showToast('Baris diduplikat — silakan isi size/grade berbeda.', 'info');
+            }, tr);
+            const sizeInp = newTr.querySelector('[data-field="size"]');
+            if (sizeInp) {
+              updateDynamicSizeDatalist(newTr);
+              sizeInp.focus();
+            }
+            showToast('Baris size baru ditambahkan di bawah barang ini.', 'info');
             return;
           }
           const btn = e.target.closest('button[data-action="remove-multi-out-row"]');
@@ -4232,7 +4715,6 @@ service cloud.firestore {
             document.getElementById('outDate').value = ob.date;
             document.getElementById('outOwner').value = info.ownerId;
             document.getElementById('outDestination').value = ob.destination || '';
-            document.getElementById('outDocNo').value = ob.docNo || '';
             document.getElementById('outNotes').value = ob.notes || '';
             document.getElementById('multiOutRowControls').classList.add('hidden');
             document.getElementById('multiOutBody').innerHTML = '';
@@ -4358,13 +4840,14 @@ service cloud.firestore {
 
           const renderHorizontalDateMatrixByOwner = (ownerList, useRemainingOnly) => {
             const inRange = d => (!startDate || d >= startDate) && (!endDate || d <= endDate);
+            const balMapMtx = computePackingBalances(useRemainingOnly ? '' : endDate);
             let grandMc = 0, grandKg = 0;
 
             const blocks = ownerList.map(o => {
               const sourcePackings = state.packings
                 .filter(p => p.ownerId === o.id && (useRemainingOnly ? true : inRange(p.date)))
                 .map(p => {
-                  const bal = getPackingBalance(p.id);
+                  const bal = balMapMtx[p.id] || { remCartons: 0, remKg: 0 };
                   const mc = useRemainingOnly ? bal.remCartons : (Number(p.cartons) || 0);
                   const kg = useRemainingOnly ? bal.remKg : (Number(p.totalKg) || 0);
                   return { p, mc, kg };
@@ -4379,6 +4862,7 @@ service cloud.firestore {
               // Unique items (Kode + Nama + Size) going ACROSS columns
               const itemMap = {};
               const cellMc = {};
+              const cellItemKg = {};
               const cellKg = {};
               sourcePackings.forEach(({ p, mc, kg }) => {
                 const code = getProductCode(p);
@@ -4386,26 +4870,34 @@ service cloud.firestore {
                 const size = (p.size || '-').trim();
                 const key = `${code}__${name.toLowerCase()}__${size.toLowerCase()}`;
                 if (!itemMap[key]) {
-                  itemMap[key] = { key, code, name, size, totalMc: 0 };
+                  itemMap[key] = { key, code, name, size, totalMc: 0, totalKg: 0 };
                 }
                 itemMap[key].totalMc += mc;
+                itemMap[key].totalKg = Math.round((itemMap[key].totalKg + kg) * 100) / 100;
                 const ck = `${p.date}__${key}`;
                 cellMc[ck] = (cellMc[ck] || 0) + mc;
+                cellItemKg[ck] = Math.round(((cellItemKg[ck] || 0) + kg) * 100) / 100;
                 cellKg[p.date] = Math.round(((cellKg[p.date] || 0) + kg) * 100) / 100;
               });
 
-              // Group by product name so same name + different sizes share 1 colspan header
+              // Group MC items together (left) and Total KG items together (right), keeping same name+different sizes under 1 colspan header
               const groupMap = {};
               Object.values(itemMap).forEach(it => {
-                const gKey = it.name.toLowerCase();
-                if (!groupMap[gKey]) groupMap[gKey] = { name: it.name, items: [] };
+                it.isKgOnly = (it.totalMc <= 0 && it.totalKg > 0.001);
+                const gKey = `${it.isKgOnly ? 'kg' : 'mc'}__${it.name.toLowerCase()}`;
+                if (!groupMap[gKey]) groupMap[gKey] = { name: it.name, isKgOnly: it.isKgOnly, items: [] };
                 groupMap[gKey].items.push(it);
               });
-              const productGroups = Object.values(groupMap).sort((a, b) => a.name.localeCompare(b.name));
+              const productGroups = Object.values(groupMap).sort((a, b) =>
+                (Number(a.isKgOnly) - Number(b.isKgOnly)) || a.name.localeCompare(b.name)
+              );
               productGroups.forEach(g => {
                 g.items.sort((a, b) => String(a.size).localeCompare(String(b.size)) || String(a.code).localeCompare(String(b.code)));
               });
               const items = productGroups.flatMap(g => g.items);
+              const firstKgIdx = items.findIndex(it => it.isKgOnly);
+              const hasKgCols = firstKgIdx !== -1;
+              const hasMcCols = items.some(it => !it.isKgOnly);
 
               let subMc = 0, subKg = 0;
 
@@ -4413,10 +4905,15 @@ service cloud.firestore {
                 const parts = d.split('-');
                 const shortD = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(2)}` : d;
                 let rowMc = 0;
-                const itemCells = items.map(it => {
-                  const val = cellMc[`${d}__${it.key}`] || 0;
+                const itemCells = items.map((it, idx) => {
+                  const ck = `${d}__${it.key}`;
+                  const val = cellMc[ck] || 0;
+                  const valKg = cellItemKg[ck] || 0;
+                  const divStyle = (hasMcCols && idx === firstKgIdx) ? '' : '';
                   rowMc += val;
-                  return `<td class="text-center tabular-nums">${val > 0 ? fmtInt(val) : ''}</td>`;
+                  if (val > 0) return `<td class="text-center tabular-nums text-slate-900" style="${divStyle}">${fmtInt(val)}</td>`;
+                  if (valKg > 0.001) return `<td class="text-center tabular-nums text-amber-800 font-semibold leading-tight" style="${divStyle}${items.length >= 10 ? 'padding:4px 3px;font-size:8.5px;' : 'padding:4px 4px;'}">${fmtKg(valKg)}<span class="block text-[7.5px] font-normal leading-none">kg</span></td>`;
+                  return `<td class="text-center tabular-nums" style="${divStyle}"></td>`;
                 }).join('');
                 const rowKg = cellKg[d] || 0;
                 subMc += rowMc;
@@ -4434,38 +4931,65 @@ service cloud.firestore {
               grandMc += subMc;
               grandKg = Math.round((grandKg + subKg) * 100) / 100;
 
+              const isDense = items.length >= 8;
+              const isVeryDense = items.length >= 10;
+              const dateColPct = isDense ? 8 : 10;
+              const totMcColPct = isDense ? 6.5 : 8.5;
+              const totKgColPct = isDense ? 9.5 : 11.5;
+              const itemColPct = Math.round(((100 - dateColPct - totMcColPct - totKgColPct) / Math.max(1, items.length)) * 100) / 100;
+              const hdrSizeCls = isVeryDense ? 'text-[8.5px]' : (isDense ? 'text-[9.5px]' : 'text-[10.5px]');
+              const subHdrSizeCls = isVeryDense ? 'text-[8px]' : (isDense ? 'text-[9px]' : 'text-[10px]');
+              const cellPadStyle = isVeryDense ? 'padding:4px 3px;' : (isDense ? 'padding:4.5px 4px;' : '');
+              const codeTag = (code) => (code && code !== '-')
+                ? `<span class="block text-[7.5px] font-semibold text-sky-700 leading-tight mt-0.5 whitespace-nowrap">${esc(code)}</span>`
+                : '';
+
+              let runningIdx = 0;
               const nameHeaders = productGroups.map(g => {
+                const startIdx = runningIdx;
+                runningIdx += g.items.length;
+                const divStyle = (hasMcCols && startIdx === firstKgIdx) ? '' : '';
+                const hdrTint = g.isKgOnly ? 'background:#fef3c7 !important;color:#78350f !important;' : '';
                 if (g.items.length === 1) {
                   const it = g.items[0];
-                  return `<th class="text-center text-[10.5px] font-bold leading-snug">${esc(g.name)} <span class="inline-block text-sky-700 whitespace-nowrap">${esc(it.code)}</span></th>`;
+                  return `<th class="text-center ${hdrSizeCls} font-bold leading-tight break-words" style="${cellPadStyle}${divStyle}${hdrTint}">${esc(g.name)}${codeTag(it.code)}</th>`;
                 }
-                return `<th colspan="${g.items.length}" class="text-center text-[10.5px] font-bold leading-snug">${esc(g.name)}</th>`;
+                return `<th colspan="${g.items.length}" class="text-center ${hdrSizeCls} font-bold leading-tight break-words" style="${cellPadStyle}${divStyle}${hdrTint}">${esc(g.name)}</th>`;
               }).join('');
+              let runningSubIdx = 0;
               const sizeHeaders = productGroups.map(g => g.items.map(it => {
+                const idx = runningSubIdx++;
+                const divStyle = (hasMcCols && idx === firstKgIdx) ? '' : '';
+                const subTint = g.isKgOnly ? 'background:#fef3c7 !important;color:#78350f !important;' : '';
                 if (g.items.length === 1) {
-                  return `<th class="text-center text-[10px] font-semibold text-slate-700 whitespace-nowrap">${esc(it.size)}</th>`;
+                  return `<th class="text-center ${subHdrSizeCls} font-semibold text-slate-700 leading-tight" style="${cellPadStyle}${divStyle}${subTint}">${esc(it.size)}</th>`;
                 }
-                return `<th class="text-center text-[10px] font-semibold text-slate-700 whitespace-nowrap">${esc(it.size)} <span class="inline-block text-sky-700 whitespace-nowrap">${esc(it.code)}</span></th>`;
+                return `<th class="text-center ${subHdrSizeCls} font-semibold text-slate-700 leading-tight" style="${cellPadStyle}${divStyle}${subTint}">${esc(it.size)}${codeTag(it.code)}</th>`;
               }).join('')).join('');
-              const colTotalCells = items.map(it => `<td class="text-center font-bold tabular-nums">${fmtInt(it.totalMc)}</td>`).join('');
+              const colTotalCells = items.map((it, idx) => {
+                const divStyle = (hasMcCols && idx === firstKgIdx) ? '' : '';
+                if (it.totalMc > 0) return `<td class="text-center font-bold tabular-nums text-slate-900" style="${cellPadStyle}${divStyle}">${fmtInt(it.totalMc)}</td>`;
+                if (it.totalKg > 0.001) return `<td class="text-center font-bold tabular-nums text-amber-800 leading-tight" style="${cellPadStyle}${divStyle}${isVeryDense ? 'font-size:8.5px;' : ''}">${fmtKg(it.totalKg)}<span class="block text-[7.5px] font-normal leading-none">kg</span></td>`;
+                return `<td class="text-center font-bold tabular-nums" style="${cellPadStyle}${divStyle}">0</td>`;
+              }).join('');
 
               return `
                 <div class="print-section-block">
                   ${renderOwnerBanner(o.name, o.color)}
                   <div class="overflow-x-auto">
-                    <table class="matrix-table">
+                    <table class="matrix-table" style="table-layout:fixed; width:100%;">
                       <colgroup>
-                        <col style="width: 72px;">
-                        ${items.map(() => `<col style="width: ${Math.max(64, Math.min(120, Math.floor(540 / Math.max(1, items.length))))}px;">`).join('')}
-                        <col style="width: 66px;">
-                        <col style="width: 82px;">
+                        <col style="width: ${dateColPct}%;">
+                        ${items.map(() => `<col style="width: ${itemColPct}%;">`).join('')}
+                        <col style="width: ${totMcColPct}%;">
+                        <col style="width: ${totKgColPct}%;">
                       </colgroup>
                       <thead>
                         <tr class="mtx-name">
-                          <th rowspan="2" class="mtx-sticky-col text-center whitespace-nowrap">TANGGAL</th>
+                          <th rowspan="2" class="mtx-sticky-col text-center whitespace-nowrap ${subHdrSizeCls}" style="${cellPadStyle}">TANGGAL</th>
                           ${nameHeaders}
-                          <th rowspan="2" class="mtx-sticky-col text-center leading-tight">TOTAL<br>MC</th>
-                          <th rowspan="2" class="mtx-sticky-col text-center leading-tight">TOTAL<br>KG</th>
+                          <th rowspan="2" class="mtx-sticky-col text-center leading-tight ${subHdrSizeCls}" style="${cellPadStyle}">TOTAL<br>MC</th>
+                          <th rowspan="2" class="mtx-sticky-col text-center leading-tight ${subHdrSizeCls}" style="${cellPadStyle}">TOTAL<br>KG</th>
                         </tr>
                         <tr class="mtx-size">
                           ${sizeHeaders}
@@ -4476,17 +5000,22 @@ service cloud.firestore {
                       </tbody>
                       <tfoot>
                         <tr>
-                          <td class="text-center">TOTAL MC</td>
+                          <td class="text-center leading-tight" style="${cellPadStyle}">TOTAL</td>
                           ${colTotalCells}
-                          <td class="text-center tabular-nums">${fmtInt(subMc)}</td>
-                          <td class="text-center tabular-nums">${fmtKg(subKg)}</td>
+                          <td class="text-center tabular-nums" style="${cellPadStyle}">${fmtInt(subMc)}</td>
+                          <td class="text-center tabular-nums" style="${cellPadStyle}">${fmtKg(subKg)}</td>
                         </tr>
                         <tr style="background:#e0f2fe !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                          <td colspan="${1 + items.length}" class="text-center font-extrabold text-sky-900">TOTAL KESELURUHAN (${esc(o.name)})</td>
-                          <td colspan="2" class="text-center font-extrabold text-sky-900 tabular-nums">${fmtInt(subMc)} MC &nbsp;•&nbsp; ${fmtKg(subKg)} kg</td>
+                          <td colspan="${1 + items.length}" class="text-center font-extrabold text-sky-900" style="${cellPadStyle}">TOTAL KESELURUHAN (${esc(o.name)})</td>
+                          <td colspan="2" class="text-center font-extrabold text-sky-900 tabular-nums leading-tight whitespace-nowrap" style="${cellPadStyle} font-size:9.5px;">${fmtInt(subMc)} MC<br>${fmtKg(subKg)} kg</td>
                         </tr>
                       </tfoot>
                     </table>
+                  </div>
+                  <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                    <span>Keterangan:</span>
+                    <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
+                    <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
                   </div>
                 </div>
               `;
@@ -4548,7 +5077,7 @@ service cloud.firestore {
                             <td class="text-center whitespace-nowrap tabular-nums">${fmtDate(p.date)}</td>
                             <td class="font-semibold text-slate-900">${esc(p.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(getProductCode(p))}</span></td>
                             <td class="text-center whitespace-nowrap">${esc(p.size || '-')}</td>
-                            <td class="text-right tabular-nums">${fmtInt(p.cartons)}</td>
+                            <td class="text-right tabular-nums">${(Number(p.cartons) || 0) > 0 ? fmtInt(p.cartons) : '-'}</td>
                             <td class="text-right tabular-nums font-semibold">${fmtKg(p.totalKg)}</td>
                           </tr>
                         `).join('')}
@@ -4583,20 +5112,18 @@ service cloud.firestore {
                   <div>
                     <table>
                       <colgroup>
-                        <col style="width: 5%;">
-                        <col style="width: 12%;">
-                        <col style="width: 11%;">
-                        <col style="width: 26%;">
-                        <col style="width: 12%;">
-                        <col style="width: 15%;">
+                        <col style="width: 6%;">
+                        <col style="width: 13%;">
+                        <col style="width: 29%;">
+                        <col style="width: 13%;">
+                        <col style="width: 19%;">
                         <col style="width: 9%;">
-                        <col style="width: 10%;">
+                        <col style="width: 11%;">
                       </colgroup>
                       <thead>
                         <tr>
                           <th class="text-center">No</th>
                           <th class="text-center">Tgl Keluar</th>
-                          <th class="text-center">No. SJ</th>
                           <th class="text-center">Jenis Ikan</th>
                           <th class="text-center">Size / Grade</th>
                           <th class="text-center">Tujuan</th>
@@ -4611,11 +5138,10 @@ service cloud.firestore {
                             <tr>
                               <td class="text-center">${i + 1}</td>
                               <td class="text-center whitespace-nowrap tabular-nums">${fmtDate(ob.date)}</td>
-                              <td class="whitespace-nowrap">${esc(ob.docNo || '-')}</td>
-                              <td class="font-semibold text-slate-900">${esc(info.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(info.productCode)}</span></td>
+                              <td class="font-semibold text-slate-900">${esc(info.product)}${info.productCode && info.productCode !== '-' ? ` <span class="text-sky-700 whitespace-nowrap ml-1">${esc(info.productCode)}</span>` : ''}</td>
                               <td>${esc(info.size || '-')}</td>
                               <td>${esc(ob.destination)}</td>
-                              <td class="text-right tabular-nums">${fmtInt(ob.cartons)}</td>
+                              <td class="text-right tabular-nums">${(Number(ob.cartons) || 0) > 0 ? fmtInt(ob.cartons) : '-'}</td>
                               <td class="text-right tabular-nums font-semibold">${fmtKg(ob.kg)}</td>
                             </tr>
                           `;
@@ -4623,7 +5149,7 @@ service cloud.firestore {
                       </tbody>
                       <tfoot>
                         <tr>
-                          <td colspan="6" class="text-right">TOTAL (${esc(o.name)})</td>
+                          <td colspan="5" class="text-right">TOTAL (${esc(o.name)})</td>
                           <td class="text-right tabular-nums">${fmtInt(subMc)}</td>
                           <td class="text-right tabular-nums">${fmtKg(subKg)}</td>
                         </tr>
@@ -4643,7 +5169,11 @@ service cloud.firestore {
                 .filter(p => p.ownerId === o.id)
                 .map(p => ({ p, b: getPackingBalance(p.id) }))
                 .filter(x => x.b.remKg > 0.001)
-                .sort((a, b) => a.p.date.localeCompare(b.p.date) || a.p.product.localeCompare(b.p.product));
+                .sort((a, b) => {
+                  const aKgOnly = a.b.remCartons <= 0 && a.b.remKg > 0.001;
+                  const bKgOnly = b.b.remCartons <= 0 && b.b.remKg > 0.001;
+                  return (Number(aKgOnly) - Number(bKgOnly)) || a.p.date.localeCompare(b.p.date) || a.p.product.localeCompare(b.p.product);
+                });
               if (rows.length === 0) return '';
               const subMc = rows.reduce((s, x) => s + x.b.remCartons, 0);
               const subKg = Math.round(rows.reduce((s, x) => s + x.b.remKg, 0) * 100) / 100;
@@ -4671,15 +5201,18 @@ service cloud.firestore {
                         </tr>
                       </thead>
                       <tbody>
-                        ${rows.map(({ p, b }) => `
+                        ${rows.map(({ p, b }) => {
+                          const pCode = getProductCode(p);
+                          const isKgOnly = b.remCartons <= 0 && b.remKg > 0.001;
+                          return `
                           <tr>
                             <td class="text-center whitespace-nowrap tabular-nums">${fmtDate(p.date)}</td>
-                            <td class="font-semibold text-slate-900">${esc(p.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(getProductCode(p))}</span></td>
+                            <td class="font-semibold text-slate-900">${esc(p.product)}${pCode && pCode !== '-' ? ` <span class="text-sky-700 whitespace-nowrap ml-1">${esc(pCode)}</span>` : ''}</td>
                             <td class="text-center whitespace-nowrap">${esc(p.size || '-')}</td>
-                            <td class="text-right tabular-nums">${fmtInt(b.remCartons)}</td>
-                            <td class="text-right tabular-nums font-bold">${fmtKg(b.remKg)}</td>
-                          </tr>
-                        `).join('')}
+                            <td class="text-right tabular-nums text-slate-900">${b.remCartons > 0 ? fmtInt(b.remCartons) : '-'}</td>
+                            <td class="text-right tabular-nums font-bold ${isKgOnly ? 'text-amber-800' : 'text-slate-900'}">${fmtKg(b.remKg)}</td>
+                          </tr>`;
+                        }).join('')}
                       </tbody>
                       <tfoot>
                         <tr>
@@ -4689,6 +5222,11 @@ service cloud.firestore {
                         </tr>
                       </tfoot>
                     </table>
+                  </div>
+                  <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                    <span>Keterangan:</span>
+                    <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
+                    <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
                   </div>
                 </div>
               `;
@@ -4962,9 +5500,11 @@ service cloud.firestore {
                     grouped[key].totalKg = Math.round((grouped[key].totalKg + remKg) * 100) / 100;
                   });
 
-                const rows = Object.values(grouped).sort((a, b) =>
-                  String(a.code).localeCompare(String(b.code)) || a.product.localeCompare(b.product) || a.size.localeCompare(b.size)
-                );
+                const rows = Object.values(grouped).sort((a, b) => {
+                  const aKgOnly = a.totalMc <= 0 && a.totalKg > 0.001;
+                  const bKgOnly = b.totalMc <= 0 && b.totalKg > 0.001;
+                  return (Number(aKgOnly) - Number(bKgOnly)) || String(a.code).localeCompare(String(b.code)) || a.product.localeCompare(b.product) || a.size.localeCompare(b.size);
+                });
                 if (rows.length === 0) return '';
 
                 const subMc = rows.reduce((s, r) => s + r.totalMc, 0);
@@ -4994,15 +5534,17 @@ service cloud.firestore {
                           </tr>
                         </thead>
                         <tbody>
-                          ${rows.map((r, idx) => `
+                          ${rows.map((r, idx) => {
+                            const isKgOnly = r.totalMc <= 0 && r.totalKg > 0.001;
+                            return `
                             <tr>
                               <td class="text-center tabular-nums text-slate-600">${idx + 1}</td>
-                              <td class="font-semibold text-slate-900">${esc(r.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(r.code)}</span></td>
+                              <td class="font-semibold text-slate-900">${esc(r.product)}${r.code && r.code !== '-' ? ` <span class="text-sky-700 whitespace-nowrap ml-1">${esc(r.code)}</span>` : ''}</td>
                               <td class="text-center whitespace-nowrap">${esc(r.size)}</td>
-                              <td class="text-right tabular-nums font-semibold">${fmtInt(r.totalMc)}</td>
-                              <td class="text-right tabular-nums font-bold">${fmtKg(r.totalKg)}</td>
-                            </tr>
-                          `).join('')}
+                              <td class="text-right tabular-nums font-semibold text-slate-900">${r.totalMc > 0 ? fmtInt(r.totalMc) : '-'}</td>
+                              <td class="text-right tabular-nums font-bold ${isKgOnly ? 'text-amber-800' : 'text-slate-900'}">${fmtKg(r.totalKg)}</td>
+                            </tr>`;
+                          }).join('')}
                         </tbody>
                         <tfoot>
                           <tr>
@@ -5012,6 +5554,11 @@ service cloud.firestore {
                           </tr>
                         </tfoot>
                       </table>
+                    </div>
+                    <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                      <span>Keterangan:</span>
+                      <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
+                      <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
                     </div>
                   </div>
                 `;
@@ -5055,7 +5602,11 @@ service cloud.firestore {
                         remMc: b.remCartons, remKg: b.remKg
                       };
                     })
-                    .sort((a, b) => a.product.localeCompare(b.product) || a.size.localeCompare(b.size) || a.date.localeCompare(b.date));
+                    .sort((a, b) => {
+                      const aKgOnly = a.remMc <= 0 && a.remKg > 0.001;
+                      const bKgOnly = b.remMc <= 0 && b.remKg > 0.001;
+                      return (Number(aKgOnly) - Number(bKgOnly)) || a.product.localeCompare(b.product) || a.size.localeCompare(b.size) || a.date.localeCompare(b.date);
+                    });
 
                   if (items.length === 0) return '';
                   const sRemMc = items.reduce((s, r) => s + r.remMc, 0);
@@ -5084,15 +5635,17 @@ service cloud.firestore {
                             </tr>
                           </thead>
                           <tbody>
-                            ${items.map(r => `
+                            ${items.map(r => {
+                              const isKgOnly = r.remMc <= 0 && r.remKg > 0.001;
+                              return `
                               <tr>
                                 <td class="text-center whitespace-nowrap tabular-nums">${fmtDate(r.date)}</td>
-                                <td class="font-semibold text-slate-900">${esc(r.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(r.code)}</span></td>
+                                <td class="font-semibold text-slate-900">${esc(r.product)}${r.code && r.code !== '-' ? ` <span class="text-sky-700 whitespace-nowrap ml-1">${esc(r.code)}</span>` : ''}</td>
                                 <td class="text-center whitespace-nowrap">${esc(r.size)}</td>
-                                <td class="text-right tabular-nums font-semibold">${fmtInt(r.remMc)}</td>
-                                <td class="text-right tabular-nums font-bold">${fmtKg(r.remKg)}</td>
-                              </tr>
-                            `).join('')}
+                                <td class="text-right tabular-nums font-semibold text-slate-900">${r.remMc > 0 ? fmtInt(r.remMc) : (r.remKg > 0.001 ? '-' : '0')}</td>
+                                <td class="text-right tabular-nums font-bold ${isKgOnly ? 'text-amber-800' : 'text-slate-900'}">${fmtKg(r.remKg)}</td>
+                              </tr>`;
+                            }).join('')}
                           </tbody>
                           <tfoot>
                             <tr>
@@ -5102,6 +5655,11 @@ service cloud.firestore {
                             </tr>
                           </tfoot>
                         </table>
+                      </div>
+                      <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                        <span>Keterangan:</span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
+                        <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
                       </div>
                     </div>
                   `;
@@ -5138,10 +5696,18 @@ service cloud.firestore {
         document.getElementById('layoutVerticalBtn').addEventListener('click', () => setPreviewLayout('vertical'));
         document.getElementById('layoutMatrixBtn').addEventListener('click', () => setPreviewLayout('matrix'));
         document.getElementById('closePrintPreviewBtn').addEventListener('click', closePrintPreview);
+        window.addEventListener('beforeprint', () => {
+          const modal = document.getElementById('printPreviewModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            document.body.classList.add('print-from-preview');
+          }
+        });
+        window.addEventListener('afterprint', () => {
+          document.body.classList.remove('print-from-preview');
+        });
         document.getElementById('doActualPrintBtn').addEventListener('click', () => {
           document.body.classList.add('print-from-preview');
-          window.print();
-          setTimeout(() => document.body.classList.remove('print-from-preview'), 300);
+          setTimeout(() => window.print(), 50);
         });
         document.getElementById('printRekapBtn').addEventListener('click', () => openPrintPreview('rekap'));
         document.getElementById('printRekapGabunganBtn').addEventListener('click', () => openPrintPreview('rekap_gabungan'));
@@ -5192,10 +5758,12 @@ service cloud.firestore {
         document.getElementById('addProductBtn').addEventListener('click', () => {
           document.getElementById('productForm').reset();
           document.getElementById('productEditId').value = '';
-          document.getElementById('productCode').value = nextProductCode();
+          document.getElementById('productCode').value = '';
           document.getElementById('productUnit').value = 'MC';
           document.getElementById('productUnitCustom').value = '';
           document.getElementById('productUnitCustom').classList.add('hidden');
+          const hint = document.getElementById('productSizeHint');
+          if (hint) hint.classList.remove('hidden');
           document.getElementById('productModalTitle').textContent = 'Tambah Master Barang';
           openModal('productModal');
         });
@@ -5216,27 +5784,43 @@ service cloud.firestore {
           const editId = document.getElementById('productEditId').value;
           const code = document.getElementById('productCode').value.trim().toUpperCase();
           const name = document.getElementById('productName').value.trim();
-          const size = document.getElementById('productSize').value.trim();
+          const sizeRaw = document.getElementById('productSize').value.trim();
           const selUnit = document.getElementById('productUnit').value || 'MC';
           const customUnit = (document.getElementById('productUnitCustom').value || '').trim();
           const unit = selUnit === 'Lainnya' ? (customUnit || 'Pcs') : selUnit;
           const stdKg = parseFloat(document.getElementById('productStdKg').value) || 0;
           const notes = document.getElementById('productNotes').value.trim();
-          if (!code || !name) return;
+          if (!name) return;
+          const normName = name.toLowerCase();
 
           if (editId) {
-            const dupCode = state.products.some(x => x.id !== editId && String(x.code || '').trim().toUpperCase() === code);
-            if (dupCode) {
-              showToast(`Kode barang "${code}" sudah dipakai barang lain.`, 'warning');
+            const size = sizeRaw;
+            const normSize = size.toLowerCase();
+            const dupPair = state.products.some(x => {
+              if (x.id === editId) return false;
+              const xCode = String(x.code || '').trim().toUpperCase();
+              const xName = String(x.name || '').trim().toLowerCase();
+              const xSize = String(x.size || '').trim().toLowerCase();
+              return code
+                ? (xCode === code && xSize === normSize)
+                : (!xCode && xName === normName && xSize === normSize);
+            });
+            if (dupPair) {
+              showToast(code
+                ? `Kode "${code}" dengan size "${size || '-'}" sudah ada di master data.`
+                : `Barang "${name}" dengan size "${size || '-'}" sudah ada di master data.`, 'warning');
               return;
             }
             const p = state.products.find(x => x.id === editId);
             if (p) {
               const oldCode = String(p.code || '').trim().toUpperCase();
+              const oldSize = String(p.size || '').trim().toLowerCase();
               Object.assign(p, { code, name, size, unit, stdKg, notes });
               if (oldCode && oldCode !== code) {
                 state.packings.forEach(pk => {
-                  if (String(pk.productCode || '').trim().toUpperCase() === oldCode) {
+                  const pkCode = String(pk.productCode || '').trim().toUpperCase();
+                  const pkSize = String(pk.size || '').trim().toLowerCase();
+                  if (pkCode === oldCode && (!oldSize || pkSize === oldSize)) {
                     pk.productCode = code;
                   }
                 });
@@ -5244,13 +5828,42 @@ service cloud.firestore {
             }
             showToast(`Master barang "${name}${size ? ' (' + size + ')' : ''}" diperbarui.`);
           } else {
-            const dupCode = state.products.some(x => String(x.code || '').trim().toUpperCase() === code);
-            if (dupCode) {
-              showToast(`Kode barang "${code}" sudah ada di master data.`, 'warning');
+            const parsedSizes = sizeRaw
+              ? [...new Set(sizeRaw.split(',').map(s => s.trim()).filter(Boolean))]
+              : [''];
+            let added = 0;
+            let skipped = 0;
+            parsedSizes.forEach(sz => {
+              const normSz = sz.toLowerCase();
+              const dupPair = state.products.some(x => {
+                const xCode = String(x.code || '').trim().toUpperCase();
+                const xName = String(x.name || '').trim().toLowerCase();
+                const xSize = String(x.size || '').trim().toLowerCase();
+                return code
+                  ? (xCode === code && xSize === normSz)
+                  : (!xCode && xName === normName && xSize === normSz);
+              });
+              if (dupPair) {
+                skipped++;
+                return;
+              }
+              state.products.push({ id: uid('prd'), code, name, size: sz, unit, stdKg, notes });
+              added++;
+            });
+            if (added === 0) {
+              showToast(code
+                ? `Kode "${code}" dengan size tersebut sudah ada di master data.`
+                : `Barang "${name}" dengan size tersebut sudah ada di master data.`, 'warning');
               return;
             }
-            state.products.push({ id: uid('prd'), code, name, size, unit, stdKg, notes });
-            showToast(`Master barang "${name}${size ? ' (' + size + ')' : ''}" ditambahkan.`);
+            if (added === 1) {
+              const onlySz = parsedSizes.find(sz => sz) || '';
+              const label = code ? `${code} — ${name}` : name;
+              showToast(`Master barang "${label}${onlySz ? ' (' + onlySz + ')' : ''}" ditambahkan.`);
+            } else {
+              const label = code ? `kode "${code}"` : `"${name}"`;
+              showToast(`${added} varian size ditambahkan untuk ${label}${skipped ? ` (${skipped} duplikat dilewati)` : ''}.`);
+            }
           }
           saveState();
           closeModal('productModal');
@@ -5263,9 +5876,35 @@ service cloud.firestore {
           const id = btn.dataset.id;
           const prd = (state.products || []).find(p => p.id === id);
           if (!prd) return;
-          if (btn.dataset.action === 'edit-product') {
+          if (btn.dataset.action === 'add-product-size') {
+            document.getElementById('productForm').reset();
+            document.getElementById('productEditId').value = '';
+            document.getElementById('productCode').value = prd.code || '';
+            document.getElementById('productName').value = prd.name || '';
+            document.getElementById('productSize').value = '';
+            const addUnit = prd.unit || 'MC';
+            const unitSel = document.getElementById('productUnit');
+            const unitCustom = document.getElementById('productUnitCustom');
+            const hasPreset = Array.from(unitSel.options).some(opt => opt.value === addUnit && opt.value !== 'Lainnya');
+            if (hasPreset) {
+              unitSel.value = addUnit;
+              unitCustom.value = '';
+              unitCustom.classList.add('hidden');
+            } else {
+              unitSel.value = 'Lainnya';
+              unitCustom.value = addUnit;
+              unitCustom.classList.remove('hidden');
+            }
+            document.getElementById('productStdKg').value = prd.stdKg || '';
+            document.getElementById('productNotes').value = prd.notes || '';
+            const hint = document.getElementById('productSizeHint');
+            if (hint) hint.classList.remove('hidden');
+            document.getElementById('productModalTitle').textContent = `Tambah Size — ${prd.code || prd.name}`;
+            openModal('productModal');
+            setTimeout(() => document.getElementById('productSize').focus(), 100);
+          } else if (btn.dataset.action === 'edit-product') {
             document.getElementById('productEditId').value = prd.id;
-            document.getElementById('productCode').value = prd.code || nextProductCode();
+            document.getElementById('productCode').value = prd.code || '';
             document.getElementById('productName').value = prd.name;
             document.getElementById('productSize').value = prd.size || '';
             const editUnit = prd.unit || 'MC';
@@ -5283,19 +5922,28 @@ service cloud.firestore {
             }
             document.getElementById('productStdKg').value = prd.stdKg || '';
             document.getElementById('productNotes').value = prd.notes || '';
+            const hint = document.getElementById('productSizeHint');
+            if (hint) hint.classList.add('hidden');
             document.getElementById('productModalTitle').textContent = 'Edit Master Barang';
             openModal('productModal');
           } else if (btn.dataset.action === 'delete-product') {
-            const used = state.packings.filter(pk => (pk.product || '').trim().toLowerCase() === (prd.name || '').trim().toLowerCase()).length;
+            const pCode = String(prd.code || '').trim().toUpperCase();
+            const pSize = String(prd.size || '').trim().toLowerCase();
+            const used = state.packings.filter(pk => {
+              const pkCode = getProductCode(pk).toUpperCase();
+              const pkSize = String(pk.size || '').trim().toLowerCase();
+              return (pCode && pkCode === pCode && (!pSize || pkSize === pSize)) ||
+                ((pk.product || '').trim().toLowerCase() === (prd.name || '').trim().toLowerCase() && pkSize === pSize);
+            }).length;
             if (used > 0) {
-              showToast(`Tidak dapat dihapus: masih ada ${used} transaksi packingan "${prd.name}".`, 'warning');
+              showToast(`Tidak dapat dihapus: masih ada ${used} transaksi packingan "${prd.name}${prd.size ? ' (' + prd.size + ')' : ''}".`, 'warning');
               return;
             }
-            askConfirm('Hapus Master Barang', `Hapus barang "${prd.name}" (${prd.code})?`, () => {
+            askConfirm('Hapus Master Barang', `Hapus barang "${prd.name}${prd.size ? ' (' + prd.size + ')' : ''}"${prd.code ? ` (${prd.code})` : ''}?`, () => {
               state.products = state.products.filter(p => p.id !== id);
               saveState();
               renderAll();
-              showToast(`Barang "${prd.name}" dihapus.`);
+              showToast(`Barang "${prd.name}${prd.size ? ' (' + prd.size + ')' : ''}" dihapus.`);
             });
           }
         });
@@ -5603,7 +6251,13 @@ service cloud.firestore {
               if (fbAuth && fbUser) await fbAuth.signOut();
             } catch (_) {}
             stopFirestoreListener();
-            localStorage.removeItem(FIREBASE_CONFIG_KEY);
+            if (typeof fbUnsubAuth === 'function') {
+              fbUnsubAuth();
+              fbUnsubAuth = null;
+            }
+            localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify({ disabled: true }));
+            fbAuth = null;
+            fbDb = null;
             fbUser = null;
             fbWorkspaceId = 'marindo-utama';
             updateCloudUI();
