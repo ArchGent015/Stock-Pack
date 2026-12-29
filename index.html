@@ -1419,11 +1419,19 @@
                 <label for="rekapOwnerFilter" class="block text-xs font-semibold text-slate-700 mb-1">Filter Pemilik</label>
                 <select id="rekapOwnerFilter" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"></select>
               </div>
-              <div>
-                <label for="rekapProductFilter" class="block text-xs font-semibold text-slate-700 mb-1">Filter Jenis Produk</label>
-                <select id="rekapProductFilter" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
-                  <option value="all">Semua Produk</option>
-                </select>
+              <div id="rekapProductFilterWrap" class="relative">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Filter Jenis Produk</label>
+                <button type="button" id="rekapProductFilterBtn" class="w-full h-10 rounded-xl border border-slate-300 px-3 text-sm bg-white text-left flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                  <span id="rekapProductFilterLabel" class="truncate text-slate-800">Semua Produk</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                </button>
+                <div id="rekapProductFilterMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-xl z-30 overflow-hidden">
+                  <div class="px-2.5 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                    <button type="button" id="rekapProdSelectAllBtn" class="text-sky-700 hover:text-sky-800">Pilih Semua</button>
+                    <button type="button" id="rekapProdClearBtn" class="text-slate-500 hover:text-slate-700">Reset</button>
+                  </div>
+                  <div id="rekapProductFilterList" class="max-h-56 overflow-y-auto py-1 divide-y divide-slate-50"></div>
+                </div>
               </div>
               <div>
                 <label for="rekapStartDate" class="block text-xs font-semibold text-slate-700 mb-1">Dari Tanggal</label>
@@ -3548,6 +3556,54 @@ service cloud.firestore {
         }
       }
 
+      // ---------- Rekap Multi-Select Product Filter ----------
+      const rekapSelectedProducts = new Set();
+      let rekapAllProductNames = [];
+      function matchRekapProductFilter(name) {
+        if (rekapSelectedProducts.size === 0) return true;
+        return rekapSelectedProducts.has(String(name || '').trim().toLowerCase());
+      }
+      function updateRekapProductFilterLabel() {
+        const lbl = document.getElementById('rekapProductFilterLabel');
+        if (!lbl) return;
+        const count = rekapSelectedProducts.size;
+        if (count === 0) {
+          lbl.textContent = 'Semua Produk';
+        } else if (count === 1) {
+          const onlyKey = [...rekapSelectedProducts][0];
+          const found = rekapAllProductNames.find(n => n.toLowerCase() === onlyKey);
+          lbl.textContent = found || onlyKey;
+        } else {
+          lbl.textContent = `${count} produk dipilih`;
+        }
+      }
+      function renderRekapProductFilterOptions() {
+        const listEl = document.getElementById('rekapProductFilterList');
+        if (!listEl) return;
+        const pSet = new Set();
+        (state.products || []).forEach(p => { const n = String(p.name || '').trim(); if (n) pSet.add(n); });
+        (state.packings || []).forEach(p => { const n = String(p.product || '').trim(); if (n) pSet.add(n); });
+        (state.outbounds || []).forEach(o => { const info = getOutboundInfo(o); const n = String(info?.product || '').trim(); if (n) pSet.add(n); });
+        rekapAllProductNames = [...pSet].sort((a, b) => a.localeCompare(b));
+        const validKeys = new Set(rekapAllProductNames.map(n => n.toLowerCase()));
+        [...rekapSelectedProducts].forEach(k => { if (!validKeys.has(k)) rekapSelectedProducts.delete(k); });
+        if (rekapAllProductNames.length === 0) {
+          listEl.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">Belum ada produk</div>`;
+        } else {
+          listEl.innerHTML = rekapAllProductNames.map(n => {
+            const k = n.toLowerCase();
+            const checked = rekapSelectedProducts.has(k) ? 'checked' : '';
+            return `
+              <label class="flex items-center gap-2.5 px-3 py-2 hover:bg-sky-50/70 cursor-pointer text-xs text-slate-700 select-none">
+                <input type="checkbox" data-rekap-prod="${esc(k)}" ${checked} class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 shrink-0" />
+                <span class="truncate">${esc(n)}</span>
+              </label>
+            `;
+          }).join('');
+        }
+        updateRekapProductFilterLabel();
+      }
+
       // ---------- Populate Selects ----------
       function populateOwnerSelects() {
         ['packOwner', 'outOwner'].forEach(selId => {
@@ -3558,17 +3614,7 @@ service cloud.firestore {
           if (state.owners.some(o => o.id === cur)) sel.value = cur;
         });
 
-        const rpSel = document.getElementById('rekapProductFilter');
-        if (rpSel) {
-          const prevProd = rpSel.value || 'all';
-          const pSet = new Set();
-          (state.products || []).forEach(p => { const n = String(p.name || '').trim(); if (n) pSet.add(n); });
-          (state.packings || []).forEach(p => { const n = String(p.product || '').trim(); if (n) pSet.add(n); });
-          (state.outbounds || []).forEach(o => { const info = getOutboundInfo(o); const n = String(info?.product || '').trim(); if (n) pSet.add(n); });
-          const pList = [...pSet].sort((a, b) => a.localeCompare(b));
-          rpSel.innerHTML = `<option value="all">Semua Produk</option>` + pList.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-          rpSel.value = (prevProd === 'all' || pList.includes(prevProd)) ? prevProd : 'all';
-        }
+        renderRekapProductFilterOptions();
                 ['packingOwnerFilter', 'keluarOwnerFilter', 'rekapOwnerFilter'].forEach(id => {
           const sel = document.getElementById(id);
           const cur = sel.value || 'all';
@@ -4093,8 +4139,7 @@ service cloud.firestore {
       function getRekapData() {
         const groupBy = document.getElementById('rekapGroupBy').value;
         const ownerFilter = document.getElementById('rekapOwnerFilter').value || 'all';
-        const productFilter = document.getElementById('rekapProductFilter')?.value || 'all';
-        const matchProdFilter = name => (productFilter === 'all' || String(name || '').trim().toLowerCase() === productFilter.trim().toLowerCase());
+        const matchProdFilter = matchRekapProductFilter;
         const startDate = document.getElementById('rekapStartDate').value || '';
         const endDate = document.getElementById('rekapEndDate').value || '';
 
@@ -4175,8 +4220,7 @@ service cloud.firestore {
 
       function getRekapDetailData() {
         const ownerFilter = document.getElementById('rekapOwnerFilter').value || 'all';
-        const productFilter = document.getElementById('rekapProductFilter')?.value || 'all';
-        const matchProdFilter = name => (productFilter === 'all' || String(name || '').trim().toLowerCase() === productFilter.trim().toLowerCase());
+        const matchProdFilter = matchRekapProductFilter;
         const startDate = document.getElementById('rekapStartDate').value || '';
         const endDate = document.getElementById('rekapEndDate').value || '';
         const inDateRange = d => (!startDate || d >= startDate) && (!endDate || d <= endDate);
@@ -5953,8 +5997,37 @@ service cloud.firestore {
 
         // Rekap controls
         loadActiveOnlyPref();
-        ['rekapGroupBy', 'rekapOwnerFilter', 'rekapProductFilter', 'rekapStartDate', 'rekapEndDate'].forEach(id => {
+        ['rekapGroupBy', 'rekapOwnerFilter', 'rekapStartDate', 'rekapEndDate'].forEach(id => {
           document.getElementById(id).addEventListener('change', renderRekap);
+        });
+        document.getElementById('rekapProductFilterBtn')?.addEventListener('click', e => {
+          e.stopPropagation();
+          document.getElementById('rekapProductFilterMenu')?.classList.toggle('hidden');
+        });
+        document.getElementById('rekapProductFilterMenu')?.addEventListener('click', e => e.stopPropagation());
+        document.getElementById('rekapProductFilterList')?.addEventListener('change', e => {
+          const cb = e.target.closest('input[data-rekap-prod]');
+          if (!cb) return;
+          const k = cb.dataset.rekapProd;
+          if (cb.checked) rekapSelectedProducts.add(k);
+          else rekapSelectedProducts.delete(k);
+          updateRekapProductFilterLabel();
+          renderRekap();
+        });
+        document.getElementById('rekapProdSelectAllBtn')?.addEventListener('click', () => {
+          rekapAllProductNames.forEach(n => rekapSelectedProducts.add(n.toLowerCase()));
+          renderRekapProductFilterOptions();
+          renderRekap();
+        });
+        document.getElementById('rekapProdClearBtn')?.addEventListener('click', () => {
+          rekapSelectedProducts.clear();
+          renderRekapProductFilterOptions();
+          renderRekap();
+        });
+        document.addEventListener('click', e => {
+          const wrap = document.getElementById('rekapProductFilterWrap');
+          const menu = document.getElementById('rekapProductFilterMenu');
+          if (wrap && menu && !wrap.contains(e.target)) menu.classList.add('hidden');
         });
         document.getElementById('rekapActiveOnlyFilter')?.addEventListener('change', e => {
           try { localStorage.setItem(ACTIVE_ONLY_STORAGE_KEY, e.target.checked ? 'true' : 'false'); } catch (err) {}
@@ -5987,7 +6060,8 @@ service cloud.firestore {
         document.getElementById('resetRekapFilterBtn').addEventListener('click', () => {
           document.getElementById('rekapGroupBy').value = 'owner_product';
           document.getElementById('rekapOwnerFilter').value = 'all';
-          const rpRst = document.getElementById('rekapProductFilter'); if (rpRst) rpRst.value = 'all';
+          rekapSelectedProducts.clear();
+          renderRekapProductFilterOptions();
           document.getElementById('rekapStartDate').value = '';
           document.getElementById('rekapEndDate').value = '';
           renderRekap();
@@ -6111,8 +6185,7 @@ service cloud.firestore {
           const container = document.getElementById('printPreviewBody');
           const modalTitle = document.getElementById('previewModalTitle');
           const ownerFilter = document.getElementById('rekapOwnerFilter').value || 'all';
-        const productFilter = document.getElementById('rekapProductFilter')?.value || 'all';
-        const matchProdFilter = name => (productFilter === 'all' || String(name || '').trim().toLowerCase() === productFilter.trim().toLowerCase());
+        const matchProdFilter = matchRekapProductFilter;
           const startDate = document.getElementById('rekapStartDate').value || '';
           const endDate = document.getElementById('rekapEndDate').value || '';
           const periodLabel = (startDate || endDate)
