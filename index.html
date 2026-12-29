@@ -2127,7 +2127,7 @@ service cloud.firestore {
         </span>
         <div class="min-w-0">
           <div id="previewModalTitle" class="text-sm font-bold truncate">Pratinjau Hasil Cetak</div>
-          <div class="text-[11px] text-slate-400">Ukuran kertas F4 (215 × 330 mm)</div>
+          <div id="previewPaperSizeLabel" class="text-[11px] text-slate-400">Ukuran kertas F4 Potret (215 × 330 mm)</div>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -5479,7 +5479,37 @@ service cloud.firestore {
           openPrintPreview(currentPreviewMode, true);
         }
 
+        function applyPrintOrientation(isLandscape, colCount = 0) {
+          let styleEl = document.getElementById('dynamicPrintPageStyle');
+          if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = 'dynamicPrintPageStyle';
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent = isLandscape
+            ? '@page { size: 330mm 215mm; margin: 8mm 10mm; }'
+            : '@page { size: 215mm 330mm; margin: 8mm 10mm; }';
+
+          const paper = document.getElementById('printPreviewPaper');
+          if (paper) {
+            paper.classList.toggle('max-w-[330mm]', isLandscape);
+            paper.classList.toggle('max-w-[215mm]', !isLandscape);
+            paper.classList.toggle('min-h-[180mm]', isLandscape);
+            paper.classList.toggle('min-h-[260mm]', !isLandscape);
+          }
+          const lbl = document.getElementById('previewPaperSizeLabel');
+          if (lbl) {
+            lbl.textContent = isLandscape
+              ? `F4 Lanskap Otomatis (330 × 215 mm${colCount ? ' • ' + colCount + ' kolom ikan' : ''})`
+              : 'Ukuran kertas F4 Potret (215 × 330 mm)';
+            lbl.className = isLandscape
+              ? 'text-[11px] text-cyan-300 font-medium'
+              : 'text-[11px] text-slate-400';
+          }
+        }
+
         function openPrintPreview(mode, keepLayout = false) {
+          let maxMatrixCols = 0;
           currentPreviewMode = mode;
           const layoutSwitchEl = document.getElementById('previewLayoutSwitch');
           if (layoutSwitchEl) {
@@ -5566,6 +5596,7 @@ service cloud.firestore {
                 g.items.sort((a, b) => String(a.size).localeCompare(String(b.size)) || String(a.code).localeCompare(String(b.code)));
               });
               const items = productGroups.flatMap(g => g.items);
+              if (items.length > maxMatrixCols) maxMatrixCols = items.length;
               const firstKgIdx = items.findIndex(it => it.isKgOnly);
               const hasKgCols = firstKgIdx !== -1;
               const hasMcCols = items.some(it => !it.isKgOnly);
@@ -5667,7 +5698,7 @@ service cloud.firestore {
                         <tr class="mtx-name">
                           <th rowspan="2" class="mtx-sticky-col text-center whitespace-nowrap ${subHdrSizeCls}" style="${cellPadStyle}">TANGGAL</th>
                           ${nameHeaders}
-                          <th rowspan="2" class="mtx-sticky-col text-center leading-tight ${subHdrSizeCls}" style="${cellPadStyle}">TOTAL<br>MC</th>
+                          <th rowspan="2" class="mtx-sticky-col text-center leading-tight ${subHdrSizeCls}" style="${cellPadStyle}">TOTAL<br>KEMASAN</th>
                           <th rowspan="2" class="mtx-sticky-col text-center leading-tight ${subHdrSizeCls}" style="${cellPadStyle}">TOTAL<br>KG</th>
                         </tr>
                         <tr class="mtx-size">
@@ -5694,7 +5725,8 @@ service cloud.firestore {
                   <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
                     <span>Keterangan:</span>
                     <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
-                    <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
+                    <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Krg / Lainnya (Total KG)</span>
+                    <span class="inline-flex items-center gap-1.5 text-sky-800"><span class="w-2.5 h-2.5 rounded-sm bg-sky-800 inline-block"></span> Biru = Total KG</span>
                   </div>
                 </div>
               `;
@@ -5746,7 +5778,7 @@ service cloud.firestore {
                           <th class="text-center">Tgl Masuk</th>
                           <th class="text-center">Jenis Ikan</th>
                           <th class="text-center">Size / Grade</th>
-                          <th class="text-center">Total MC</th>
+                          <th class="text-center">Total Kemasan</th>
                           <th class="text-center">Total KG</th>
                         </tr>
                       </thead>
@@ -5806,7 +5838,7 @@ service cloud.firestore {
                           <th class="text-center">Jenis Ikan</th>
                           <th class="text-center">Size / Grade</th>
                           <th class="text-center">Tujuan</th>
-                          <th class="text-center">Total MC</th>
+                          <th class="text-center">Total Kemasan</th>
                           <th class="text-center">Total KG</th>
                         </tr>
                       </thead>
@@ -5875,7 +5907,7 @@ service cloud.firestore {
                           <th class="text-center">Tgl Masuk</th>
                           <th class="text-center">Jenis Ikan</th>
                           <th class="text-center">Size / Grade</th>
-                          <th class="text-center">Total MC</th>
+                          <th class="text-center">Total Kemasan</th>
                           <th class="text-center">Total KG</th>
                         </tr>
                       </thead>
@@ -5905,7 +5937,8 @@ service cloud.firestore {
                   <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
                     <span>Keterangan:</span>
                     <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
-                    <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
+                    <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Krg / Lainnya (Total KG)</span>
+                    <span class="inline-flex items-center gap-1.5 text-sky-800"><span class="w-2.5 h-2.5 rounded-sm bg-sky-800 inline-block"></span> Biru = Total KG</span>
                   </div>
                 </div>
               `;
@@ -6208,7 +6241,7 @@ service cloud.firestore {
                             <th class="text-center">No</th>
                             <th class="text-center">Jenis Ikan</th>
                             <th class="text-center">Size / Grade</th>
-                            <th class="text-center">Total MC</th>
+                            <th class="text-center">Total Kemasan</th>
                             <th class="text-center">Total KG</th>
                           </tr>
                         </thead>
@@ -6237,7 +6270,8 @@ service cloud.firestore {
                     <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
                       <span>Keterangan:</span>
                       <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
-                      <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
+                      <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Krg / Lainnya (Total KG)</span>
+                    <span class="inline-flex items-center gap-1.5 text-sky-800"><span class="w-2.5 h-2.5 rounded-sm bg-sky-800 inline-block"></span> Biru = Total KG</span>
                     </div>
                   </div>
                 `;
@@ -6309,7 +6343,7 @@ service cloud.firestore {
                               <th class="text-center">Tgl Masuk</th>
                               <th class="text-center">Jenis Ikan</th>
                               <th class="text-center">Size / Grade</th>
-                              <th class="text-center">Total MC</th>
+                              <th class="text-center">Total Kemasan</th>
                               <th class="text-center">Total KG</th>
                             </tr>
                           </thead>
@@ -6338,7 +6372,8 @@ service cloud.firestore {
                       <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] font-semibold text-slate-600" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
                         <span>Keterangan:</span>
                         <span class="inline-flex items-center gap-1.5 text-slate-900"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span> Hitam = MC</span>
-                        <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Total KG</span>
+                        <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-2.5 h-2.5 rounded-sm bg-amber-800 inline-block"></span> Cokelat = Krg / Lainnya (Total KG)</span>
+                    <span class="inline-flex items-center gap-1.5 text-sky-800"><span class="w-2.5 h-2.5 rounded-sm bg-sky-800 inline-block"></span> Biru = Total KG</span>
                       </div>
                     </div>
                   `;
@@ -6359,6 +6394,8 @@ service cloud.firestore {
 
           container.innerHTML = html;
 
+          const shouldLandscape = (currentPreviewLayout === 'matrix' && maxMatrixCols >= 8);
+          applyPrintOrientation(shouldLandscape, maxMatrixCols);
           const modal = document.getElementById('printPreviewModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
