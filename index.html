@@ -856,7 +856,7 @@
           <span>Total Sisa Stok Aktif</span>
         </div>
         <div class="text-lg font-extrabold text-white mt-1 tabular-nums tracking-tight" id="sidebarTotalKg">0 kg</div>
-        <div class="text-sky-200/80 tabular-nums" id="sidebarTotalKarton">0 karton</div>
+        <div class="text-sky-200/80 tabular-nums" id="sidebarTotalKarton">0 kemasan</div>
       </div>
       <div id="cloudStatusCard" class="bg-slate-950/30 border border-white/15 rounded-xl p-3 text-[11px] space-y-2.5 backdrop-blur-sm shadow-inner">
         <div class="flex items-center justify-between gap-2">
@@ -1253,8 +1253,8 @@
                   <th class="px-4 py-3">Kode Barang</th>
                   <th class="px-4 py-3">Produk / Size</th>
                   <th class="px-4 py-3">Pemilik</th>
-                  <th class="px-4 py-3 text-right">Masuk (MC / kg)</th>
-                  <th class="px-4 py-3 text-right">Sisa (MC / kg)</th>
+                  <th class="px-4 py-3 text-right">Masuk (Kemasan / kg)</th>
+                  <th class="px-4 py-3 text-right">Sisa (Kemasan / kg)</th>
                   <th class="px-4 py-3 text-center">Status</th>
                   <th class="px-4 py-3 text-center w-24">Aksi</th>
                 </tr>
@@ -1478,7 +1478,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Masuk (Packingan)</div>
               <div class="mt-2 text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums" id="rekapTotalMasukKg">0 kg</div>
-              <div class="text-xs text-slate-500 mt-0.5 tabular-nums" id="rekapTotalMasukMc">0 karton</div>
+              <div class="text-xs text-slate-500 mt-0.5 tabular-nums" id="rekapTotalMasukMc">0 kemasan</div>
             </div>
             <span class="w-9 h-9 rounded-xl bg-emerald-50 ring-1 ring-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
               <i data-lucide="package-plus" class="w-4 h-4"></i>
@@ -1488,7 +1488,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Stok Keluar</div>
               <div class="mt-2 text-lg sm:text-xl font-extrabold text-amber-600 tabular-nums" id="rekapTotalKeluarKg">0 kg</div>
-              <div class="text-xs text-slate-500 mt-0.5 tabular-nums" id="rekapTotalKeluarMc">0 karton</div>
+              <div class="text-xs text-slate-500 mt-0.5 tabular-nums" id="rekapTotalKeluarMc">0 kemasan</div>
             </div>
             <span class="w-9 h-9 rounded-xl bg-amber-50 ring-1 ring-amber-100 text-amber-600 flex items-center justify-center shrink-0">
               <i data-lucide="package-minus" class="w-4 h-4"></i>
@@ -1498,7 +1498,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200/95">Selisih / Sisa Stok</div>
               <div class="mt-2 text-lg sm:text-xl font-extrabold text-white tabular-nums" id="rekapTotalSisaKg">0 kg</div>
-              <div class="text-xs text-sky-200/90 mt-0.5 tabular-nums" id="rekapTotalSisaMc">0 karton</div>
+              <div class="text-xs text-sky-200/90 mt-0.5 tabular-nums" id="rekapTotalSisaMc">0 kemasan</div>
             </div>
             <span class="w-9 h-9 rounded-xl bg-white/15 ring-1 ring-white/20 text-cyan-200 flex items-center justify-center shrink-0">
               <i data-lucide="scale" class="w-4 h-4"></i>
@@ -1559,11 +1559,11 @@
                   <th class="px-3 py-3 font-semibold">Size / Grade</th>
                   <th class="px-3 py-3 font-semibold">Tgl Masuk</th>
                   <th class="px-3 py-3 font-semibold">Pemilik</th>
-                  <th class="px-3 py-3 text-right font-semibold">Masuk (MC)</th>
+                  <th class="px-3 py-3 text-right font-semibold">Masuk (Kemasan)</th>
                   <th class="px-3 py-3 text-right font-semibold">Masuk (kg)</th>
-                  <th class="px-3 py-3 text-right font-semibold">Keluar (MC)</th>
+                  <th class="px-3 py-3 text-right font-semibold">Keluar (Kemasan)</th>
                   <th class="px-3 py-3 text-right font-semibold">Keluar (kg)</th>
-                  <th class="px-3 py-3 text-right font-semibold">Sisa (MC)</th>
+                  <th class="px-3 py-3 text-right font-semibold">Sisa (Kemasan)</th>
                   <th class="px-3 py-3 text-right font-semibold">Sisa (kg)</th>
                 </tr>
               </thead>
@@ -3645,7 +3645,7 @@ service cloud.firestore {
         document.getElementById('kpiBatchAktif').textContent = fmtInt(t.activeBatches);
 
         document.getElementById('sidebarTotalKg').textContent = `${fmtKg(t.remKg)} kg`;
-        document.getElementById('sidebarTotalKarton').textContent = `${fmtInt(t.remMc)} karton`;
+        document.getElementById('sidebarTotalKarton').textContent = `${fmtInt(t.remMc)} kemasan`;
         const dcEl = document.getElementById('doughnutCenterKg');
         if (dcEl) dcEl.textContent = `${fmtKg(t.remKg)} kg`;
 
@@ -4335,18 +4335,18 @@ service cloud.firestore {
         if (isDetailOnly) {
           const detailData = getRekapDetailData();
           document.getElementById('rekapTotalMasukKg').textContent = `${fmtKg(detailData.grandTotal.inKg)} kg`;
-          document.getElementById('rekapTotalMasukMc').textContent = `${fmtInt(detailData.grandTotal.inMc)} karton`;
+          document.getElementById('rekapTotalMasukMc').textContent = `${fmtInt(detailData.grandTotal.inMc)} kemasan`;
           document.getElementById('rekapTotalKeluarKg').textContent = `${fmtKg(detailData.grandTotal.outKg)} kg`;
-          document.getElementById('rekapTotalKeluarMc').textContent = `${fmtInt(detailData.grandTotal.outMc)} karton`;
+          document.getElementById('rekapTotalKeluarMc').textContent = `${fmtInt(detailData.grandTotal.outMc)} kemasan`;
           document.getElementById('rekapTotalSisaKg').textContent = `${fmtKg(detailData.grandTotal.sisaKg)} kg`;
-          document.getElementById('rekapTotalSisaMc').textContent = `${fmtInt(detailData.grandTotal.sisaMc)} karton`;
+          document.getElementById('rekapTotalSisaMc').textContent = `${fmtInt(detailData.grandTotal.sisaMc)} kemasan`;
         } else {
           document.getElementById('rekapTotalMasukKg').textContent = `${fmtKg(totals.inKg)} kg`;
-          document.getElementById('rekapTotalMasukMc').textContent = `${fmtInt(totals.inMc)} karton`;
+          document.getElementById('rekapTotalMasukMc').textContent = `${fmtInt(totals.inMc)} kemasan`;
           document.getElementById('rekapTotalKeluarKg').textContent = `${fmtKg(totals.outKg)} kg`;
-          document.getElementById('rekapTotalKeluarMc').textContent = `${fmtInt(totals.outMc)} karton`;
+          document.getElementById('rekapTotalKeluarMc').textContent = `${fmtInt(totals.outMc)} kemasan`;
           document.getElementById('rekapTotalSisaKg').textContent = `${fmtKg(totals.sisaKg)} kg`;
-          document.getElementById('rekapTotalSisaMc').textContent = `${fmtInt(totals.sisaMc)} karton`;
+          document.getElementById('rekapTotalSisaMc').textContent = `${fmtInt(totals.sisaMc)} kemasan`;
         }
 
         const ownerLabel = ownerFilter === 'all' ? 'Semua Kategori Pemilik' : getOwner(ownerFilter).name;
@@ -4364,11 +4364,11 @@ service cloud.firestore {
             <tr>
               <th class="px-4 py-3 font-semibold">${col1}</th>
               ${showOwnerCol ? '<th class="px-4 py-3 font-semibold">Pemilik</th>' : ''}
-              <th class="px-4 py-3 text-right font-semibold">Masuk (MC)</th>
+              <th class="px-4 py-3 text-right font-semibold">Masuk (Kemasan)</th>
               <th class="px-4 py-3 text-right font-semibold">Masuk (kg)</th>
-              <th class="px-4 py-3 text-right font-semibold">Keluar (MC)</th>
+              <th class="px-4 py-3 text-right font-semibold">Keluar (Kemasan)</th>
               <th class="px-4 py-3 text-right font-semibold">Keluar (kg)</th>
-              <th class="px-4 py-3 text-right font-semibold">Sisa (MC)</th>
+              <th class="px-4 py-3 text-right font-semibold">Sisa (Kemasan)</th>
               <th class="px-4 py-3 text-right font-semibold">Sisa (kg)</th>
             </tr>
           `;
@@ -5386,7 +5386,7 @@ service cloud.firestore {
       function exportRincianCsv() {
         const { grouped, grandTotal } = getRekapDetailData();
         const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const header = ['Kode Barang', 'Jenis Ikan', 'Size / Grade', 'Tanggal Masuk', 'Pemilik', 'Masuk (MC)', 'Masuk (kg)', 'Keluar (MC)', 'Keluar (kg)', 'Sisa (MC)', 'Sisa (kg)'];
+        const header = ['Kode Barang', 'Jenis Ikan', 'Size / Grade', 'Tanggal Masuk', 'Pemilik', 'Masuk (Kemasan)', 'Masuk (kg)', 'Keluar (Kemasan)', 'Keluar (kg)', 'Sisa (Kemasan)', 'Sisa (kg)'];
         const lines = [header.map(escCsv).join(',')];
 
         grouped.forEach(g => {
@@ -5417,8 +5417,8 @@ service cloud.firestore {
           return;
         }
         const header = groupBy === 'owner_product'
-          ? ['Produk', 'Pemilik', 'Masuk (MC)', 'Masuk (kg)', 'Keluar (MC)', 'Keluar (kg)', 'Sisa (MC)', 'Sisa (kg)']
-          : [groupBy === 'date' ? 'Tanggal' : groupBy === 'owner' ? 'Pemilik' : 'Produk', 'Masuk (MC)', 'Masuk (kg)', 'Keluar (MC)', 'Keluar (kg)', 'Sisa (MC)', 'Sisa (kg)'];
+          ? ['Produk', 'Pemilik', 'Masuk (Kemasan)', 'Masuk (kg)', 'Keluar (Kemasan)', 'Keluar (kg)', 'Sisa (Kemasan)', 'Sisa (kg)']
+          : [groupBy === 'date' ? 'Tanggal' : groupBy === 'owner' ? 'Pemilik' : 'Produk', 'Masuk (Kemasan)', 'Masuk (kg)', 'Keluar (Kemasan)', 'Keluar (kg)', 'Sisa (Kemasan)', 'Sisa (kg)'];
 
         const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const lines = [header.map(escCsv).join(',')];
