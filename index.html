@@ -129,7 +129,7 @@
       border-color: #cbd5e1;
     }
     .tab-section:not(.hidden) {
-      animation: tabFadeIn 0.18s ease-out;
+      animation: none;
     }
     @keyframes tabFadeIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -890,7 +890,7 @@
   <!-- Main Content -->
   <div id="mainContent" class="lg:ml-60 min-h-screen flex flex-col transition-all duration-200 pb-24 lg:pb-8">
     <!-- Top Header -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 shadow-sm no-print">
+    <header class="sticky top-0 z-20 bg-white border-b border-slate-200/90 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 shadow-sm no-print">
       <div class="flex items-center gap-3 min-w-0">
         <button id="toggleSidebarBtn" type="button" title="Tampilkan sidebar" aria-label="Tampilkan sidebar" class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-sky-800 to-cyan-700 hover:from-sky-900 hover:to-cyan-800 active:scale-95 text-white flex items-center justify-center transition shrink-0 shadow-sm cursor-pointer">
           <i data-lucide="boxes" class="w-4 h-4"></i>
@@ -1808,7 +1808,7 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1.5 safe-bottom grid grid-cols-6 gap-0.5 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] no-print" aria-label="Navigasi bawah">
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-1.5 pt-1.5 safe-bottom grid grid-cols-6 gap-0.5 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] no-print" aria-label="Navigasi bawah">
     <button type="button" data-tab="dashboard" class="mobile-nav-item active flex flex-col items-center justify-center gap-0.5 py-1 text-slate-500 text-[10px] font-medium">
       <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
       <span>Ringkas</span>
@@ -3520,7 +3520,32 @@ service cloud.firestore {
           document.getElementById('sidebar').classList.add('-translate-x-full');
           document.getElementById('sidebarBackdrop').classList.add('hidden');
         }
-        renderAll();
+        renderActiveTabOnly(tab, target);
+      }
+
+      function renderActiveTabOnly(tab, targetEl) {
+        if (tab === 'dashboard') {
+          renderDashboard();
+        } else if (tab === 'packing') {
+          populateOwnerSelects();
+          renderPackingTable();
+        } else if (tab === 'keluar') {
+          populateOwnerSelects();
+          renderKeluarTable();
+          updateAllOutRowStockHints();
+        } else if (tab === 'rekap') {
+          populateOwnerSelects();
+          renderRekap();
+          updateArchiveBadge();
+        } else if (tab === 'pemilik') {
+          renderPemilik();
+        } else if (tab === 'master') {
+          renderMasterData();
+        }
+        if (typeof lucide !== 'undefined' && targetEl) {
+          try { lucide.createIcons({ root: targetEl }); }
+          catch (e) { lucide.createIcons(); }
+        }
       }
 
       // ---------- Populate Selects ----------
