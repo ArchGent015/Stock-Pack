@@ -6243,22 +6243,25 @@ service cloud.firestore {
                 ? `<span class="block text-[7px] font-semibold text-sky-700 leading-tight mt-0.5 whitespace-nowrap">${esc(code)}</span>`
                 : '';
 
+              const groupHasSingleCode = g => {
+                const codes = [...new Set(g.items.map(it => String(it.code || '').trim()).filter(c => c && c !== '-'))];
+                return codes.length === 1 ? codes[0] : '';
+              };
               const nameHeaders = productGroups.map(g => {
                 const hdrTint = g.isKgOnly ? 'background:#fef3c7 !important;color:#78350f !important;' : '';
-                if (g.items.length === 1) {
-                  const it = g.items[0];
-                  return `<th colspan="2" class="text-center ${hdrSizeCls} font-bold leading-snug" style="${cellPadStyle}${hdrTint}word-break:normal;overflow-wrap:normal;hyphens:none;">${esc(g.name)}${codeTag(it.code)}</th>`;
-                }
-                return `<th colspan="${g.items.length * 2}" class="text-center ${hdrSizeCls} font-bold leading-snug" style="${cellPadStyle}${hdrTint}word-break:normal;overflow-wrap:normal;hyphens:none;">${esc(g.name)}</th>`;
+                const sharedCode = groupHasSingleCode(g);
+                const inlineCode = sharedCode ? ` <span class="text-sky-700 font-bold whitespace-nowrap">(${esc(sharedCode)})</span>` : '';
+                return `<th colspan="${g.items.length * 2}" class="text-center ${hdrSizeCls} font-bold leading-snug" style="${cellPadStyle}${hdrTint}word-break:normal;overflow-wrap:normal;hyphens:none;">${esc(g.name)}${inlineCode}</th>`;
               }).join('');
 
-              const sizeHeaders = productGroups.map(g => g.items.map(it => {
-                const subTint = g.isKgOnly ? 'background:#fef3c7 !important;color:#78350f !important;' : '';
-                if (g.items.length === 1) {
-                  return `<th colspan="2" class="text-center ${subHdrSizeCls} font-semibold text-slate-700 leading-tight" style="${cellPadStyle}${subTint}">${esc(it.size)}</th>`;
-                }
-                return `<th colspan="2" class="text-center ${subHdrSizeCls} font-semibold text-slate-700 leading-tight" style="${cellPadStyle}${subTint}">${esc(it.size)}${codeTag(it.code)}</th>`;
-              }).join('')).join('');
+              const sizeHeaders = productGroups.map(g => {
+                const sharedCode = groupHasSingleCode(g);
+                return g.items.map(it => {
+                  const subTint = g.isKgOnly ? 'background:#fef3c7 !important;color:#78350f !important;' : '';
+                  const perSizeCode = sharedCode ? '' : codeTag(it.code);
+                  return `<th colspan="2" class="text-center ${subHdrSizeCls} font-semibold text-slate-700 leading-tight" style="${cellPadStyle}${subTint}">${esc(it.size)}${perSizeCode}</th>`;
+                }).join('');
+              }).join('');
 
               const unitSubHeaders = productGroups.map(g => g.items.map(it => {
                 const subTint = g.isKgOnly ? 'background:#fef9c3 !important;color:#78350f !important;' : 'background:#f0f9ff !important;color:#0c4a6e !important;';
