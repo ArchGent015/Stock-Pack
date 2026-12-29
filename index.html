@@ -627,6 +627,7 @@
       }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden login-locked">
   <!-- Full-Page Startup Login Gate -->
@@ -1101,9 +1102,9 @@
       <!-- TAB 2: HASIL PACKINGAN (MASUK) -->
       <section id="tab-packing" class="tab-section hidden space-y-5">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                 <i data-lucide="package-plus" class="w-4 h-4"></i>
               </span>
               <div>
@@ -1111,9 +1112,20 @@
                 <p class="text-xs text-slate-500">Masukkan data produksi/packingan masuk ke gudang atau cold storage.</p>
               </div>
             </div>
-            <button type="button" id="cancelPackingEditBtn" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
-              Batal Edit
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="downloadPackingCsvTemplateBtn" title="Unduh template Excel (.xlsx) input stok masuk" class="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                <span>Template Excel</span>
+              </button>
+              <label title="Impor data input stok masuk dari file Excel (.xlsx/.xls) atau CSV" class="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-semibold transition shadow-sm cursor-pointer whitespace-nowrap">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Impor Excel</span>
+                <input id="importPackingCsvInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="hidden" />
+              </label>
+              <button type="button" id="cancelPackingEditBtn" class="hidden text-xs font-medium px-3 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+                Batal Edit
+              </button>
+            </div>
           </div>
 
           <form id="packingForm" class="space-y-4">
@@ -1217,10 +1229,26 @@
               </select>
             </div>
           </div>
+          <div id="packingBulkBar" class="hidden px-4 py-2.5 bg-rose-50/90 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-semibold text-rose-900">
+              <span id="packingSelectedCount" class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-2 rounded-full bg-rose-600 text-white text-[11px] font-bold tabular-nums">0</span>
+              <span>baris dipilih untuk hapus cepat</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="packingClearSelectBtn" class="px-3 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">Batal Pilih</button>
+              <button type="button" id="packingBulkDeleteBtn" class="inline-flex items-center justify-center gap-1.5 px-3 h-8 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shadow-sm">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Hapus Terpilih</span>
+              </button>
+            </div>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left table-rounded">
               <thead class="uppercase tracking-wide text-[11px]">
                 <tr>
+                  <th class="px-3 py-3 w-10 text-center">
+                    <input id="packingSelectAll" type="checkbox" title="Pilih semua baris yang tampil" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer" />
+                  </th>
                   <th class="px-4 py-3">Tanggal</th>
                   <th class="px-4 py-3">Kode Barang</th>
                   <th class="px-4 py-3">Produk / Size</th>
@@ -1687,11 +1715,20 @@
                 <p class="text-xs text-slate-500 mt-0.5">Satu kode barang dapat memiliki 2 jenis size atau lebih. Tekan <strong class="text-emerald-700">+ Size</strong> untuk menambah varian.</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 w-full lg:w-auto">
-              <div class="relative flex-1 lg:w-64">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <div class="relative flex-1 min-w-[180px] lg:w-56">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input id="masterProductSearch" type="text" placeholder="Cari kode, nama, size..." class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
               </div>
+              <button type="button" id="downloadProductCsvTemplateBtn" title="Unduh template CSV jenis barang" class="inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition shrink-0 whitespace-nowrap">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                <span class="hidden sm:inline">Template CSV</span>
+              </button>
+              <label title="Impor daftar jenis barang dari file CSV" class="inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-semibold transition shadow-sm cursor-pointer shrink-0 whitespace-nowrap">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Impor CSV</span>
+                <input id="importProductCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+              </label>
               <button type="button" id="addProductBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs font-semibold transition shadow-sm shrink-0 whitespace-nowrap">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Tambah Barang</span>
@@ -2251,8 +2288,12 @@ service cloud.firestore {
         <select id="previewProductSelect" class="hidden h-9 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-semibold px-3 outline-none focus:ring-2 focus:ring-emerald-400" title="Pilih jenis produk"></select>
                 <div id="previewLayoutSwitch" class="inline-flex rounded-xl bg-slate-800 p-0.5 border border-slate-700 text-[11px] font-semibold">
           <button type="button" id="layoutVerticalBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white transition">Daftar Vertikal</button>
-          <button type="button" id="layoutMatrixBtn" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">Ikan Ke Samping</button>
+          <button type="button" id="layoutMatrixBtn" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">Daftar Lanskap</button>
         </div>
+        <label id="previewShowInOutWrap" class="hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold cursor-pointer select-none hover:bg-slate-700/80 transition">
+          <input id="previewShowInOutCheck" type="checkbox" class="w-3.5 h-3.5 rounded border-slate-500 text-sky-500 focus:ring-sky-400" />
+          <span>Tampilkan Masuk &amp; Keluar</span>
+        </label>
         <button type="button" id="closePrintPreviewBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
           <i data-lucide="x" class="w-3.5 h-3.5"></i>
           <span>Tutup</span>
@@ -3803,6 +3844,21 @@ service cloud.firestore {
       }
 
       // ---------- Render Packing Table ----------
+      const selectedPackingIds = new Set();
+      let lastVisiblePackingIds = [];
+      function updatePackingBulkBar() {
+        const bar = document.getElementById('packingBulkBar');
+        const cntEl = document.getElementById('packingSelectedCount');
+        const selAll = document.getElementById('packingSelectAll');
+        const visibleSelected = lastVisiblePackingIds.filter(id => selectedPackingIds.has(id));
+        if (cntEl) cntEl.textContent = String(selectedPackingIds.size);
+        if (bar) bar.classList.toggle('hidden', selectedPackingIds.size === 0);
+        if (selAll) {
+          selAll.checked = lastVisiblePackingIds.length > 0 && visibleSelected.length === lastVisiblePackingIds.length;
+          selAll.indeterminate = visibleSelected.length > 0 && visibleSelected.length < lastVisiblePackingIds.length;
+        }
+      }
+
       function renderPackingTable() {
         const q = (document.getElementById('packingSearch').value || '').trim().toLowerCase();
         const dateFilter = document.getElementById('packingDateFilter')?.value || '';
@@ -3842,11 +3898,16 @@ service cloud.firestore {
         });
         const inUnitText = formatUnitBreakdown(inUnitMap);
         const remUnitText = formatUnitBreakdown(remUnitMap);
+        // Prune deleted/archived IDs from selection
+        const activeIdSet = new Set(state.packings.filter(p => !isArchived(p)).map(p => p.id));
+        [...selectedPackingIds].forEach(id => { if (!activeIdSet.has(id)) selectedPackingIds.delete(id); });
+        lastVisiblePackingIds = rows.map(r => r.p.id);
+
         const foot = document.getElementById('packingTableFoot');
         if (foot) {
           foot.innerHTML = `
             <tr>
-              <td colspan="4" class="px-4 py-2.5 text-right text-xs">TOTAL (${rows.length} baris${dateFilter ? ' • ' + fmtDate(dateFilter) : ''})</td>
+              <td colspan="5" class="px-4 py-2.5 text-right text-xs">TOTAL (${rows.length} baris${dateFilter ? ' • ' + fmtDate(dateFilter) : ''})</td>
               <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-emerald-700">${fmtKg(totInKg)} kg${inUnitText ? ` <span class="text-[10px] font-medium text-slate-500">${inUnitText}</span>` : ''}</td>
               <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-sky-700">${fmtKg(totRemKg)} kg${remUnitText ? ` <span class="text-[10px] font-medium text-slate-500">${remUnitText}</span>` : ''}</td>
               <td colspan="2"></td>
@@ -3856,14 +3917,19 @@ service cloud.firestore {
 
         const tbody = document.getElementById('packingTableBody');
         if (rows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Tidak ada data hasil packingan${dateFilter ? ' pada tanggal ' + fmtDate(dateFilter) : ''}.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400">Tidak ada data hasil packingan${dateFilter ? ' pada tanggal ' + fmtDate(dateFilter) : ''}.</td></tr>`;
+          updatePackingBulkBar();
           return;
         }
 
         tbody.innerHTML = rows.map(({ p, b, o }) => {
           const isEmpty = b.remKg <= 0.001;
+          const isChecked = selectedPackingIds.has(p.id);
           return `
-            <tr class="hover:bg-slate-50/80 transition">
+            <tr class="${isChecked ? 'bg-rose-50/40' : 'hover:bg-slate-50/80'} transition">
+              <td class="px-3 py-3 text-center">
+                <input type="checkbox" data-packing-select="${esc(p.id)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer" />
+              </td>
               <td class="px-4 py-3 whitespace-nowrap text-slate-600">${fmtDate(p.date)}</td>
               <td class="px-4 py-3 whitespace-nowrap font-semibold text-sky-700">${esc(getProductCode(p))}</td>
               <td class="px-4 py-3">
@@ -3904,6 +3970,7 @@ service cloud.firestore {
             </tr>
           `;
         }).join('');
+        updatePackingBulkBar();
       }
 
       // ---------- Render Outbound Table ----------
@@ -5609,6 +5676,58 @@ service cloud.firestore {
         document.getElementById('packingStatusFilter').addEventListener('change', renderPackingTable);
 
         // Packing row actions (delegated)
+        document.getElementById('packingSelectAll')?.addEventListener('change', e => {
+          if (e.target.checked) lastVisiblePackingIds.forEach(id => selectedPackingIds.add(id));
+          else lastVisiblePackingIds.forEach(id => selectedPackingIds.delete(id));
+          renderPackingTable();
+        });
+        document.getElementById('packingClearSelectBtn')?.addEventListener('click', () => {
+          selectedPackingIds.clear();
+          renderPackingTable();
+        });
+        document.getElementById('packingBulkDeleteBtn')?.addEventListener('click', () => {
+          const ids = [...selectedPackingIds];
+          if (ids.length === 0) return;
+          const deletableIds = [];
+          let blockedCount = 0;
+          ids.forEach(id => {
+            const pk = state.packings.find(p => p.id === id);
+            if (!pk) return;
+            const b = getPackingBalance(id);
+            if (b.outKg > 0.001 || b.outCartons > 0) blockedCount++;
+            else deletableIds.push(id);
+          });
+          if (deletableIds.length === 0) {
+            showToast(`Tidak dapat dihapus: ${blockedCount} baris terpilih sudah memiliki transaksi stok keluar.`, 'warning');
+            return;
+          }
+          const skipNote = blockedCount > 0 ? ` (${blockedCount} baris yang sudah ada stok keluar akan dilewati otomatis).` : '';
+          askConfirm(
+            'Hapus Cepat Hasil Packingan',
+            `Hapus permanen ${deletableIds.length} baris hasil packingan yang dipilih?${skipNote}`,
+            () => {
+              const delSet = new Set(deletableIds);
+              state.packings = state.packings.filter(p => !delSet.has(p.id));
+              selectedPackingIds.clear();
+              saveState();
+              renderAll();
+              showToast(`${deletableIds.length} baris hasil packingan berhasil dihapus${blockedCount ? ` (${blockedCount} dilewati karena ada stok keluar)` : ''}.`);
+            }
+          );
+        });
+        document.getElementById('packingTableBody').addEventListener('change', e => {
+          const cb = e.target.closest('input[data-packing-select]');
+          if (!cb) return;
+          const id = cb.dataset.packingSelect;
+          if (cb.checked) selectedPackingIds.add(id);
+          else selectedPackingIds.delete(id);
+          const tr = cb.closest('tr');
+          if (tr) {
+            tr.classList.toggle('bg-rose-50/40', cb.checked);
+            tr.classList.toggle('hover:bg-slate-50/80', !cb.checked);
+          }
+          updatePackingBulkBar();
+        });
         document.getElementById('packingTableBody').addEventListener('click', e => {
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
@@ -5945,6 +6064,12 @@ service cloud.firestore {
           if (prodSelectEl) {
             prodSelectEl.classList.toggle('hidden', mode !== 'per_produk');
           }
+          const showInOutWrap = document.getElementById('previewShowInOutWrap');
+          if (showInOutWrap) {
+            const canShowInOut = (mode === 'rincian');
+            showInOutWrap.classList.toggle('hidden', !canShowInOut);
+            showInOutWrap.classList.toggle('inline-flex', canShowInOut);
+          }
           if (!keepLayout) {
             const vBtn = document.getElementById('layoutVerticalBtn');
             const mBtn = document.getElementById('layoutMatrixBtn');
@@ -5982,13 +6107,14 @@ service cloud.firestore {
             };
 
             const blocks = ownerList.map(o => {
+              const showMtxInOut = !useRemainingOnly && Boolean(document.getElementById('previewShowInOutCheck')?.checked);
               const sourcePackings = state.packings
                 .filter(p => !isArchived(p) && p.ownerId === o.id && matchProdFilter(p.product) && (useRemainingOnly ? true : inRange(p.date)))
                 .map(p => {
-                  const bal = balMapMtx[p.id] || { remCartons: 0, remKg: 0 };
+                  const bal = balMapMtx[p.id] || { inCartons: 0, inKg: 0, outCartons: 0, outKg: 0, remCartons: 0, remKg: 0 };
                   const mc = useRemainingOnly ? bal.remCartons : (Number(p.cartons) || 0);
                   const kg = useRemainingOnly ? bal.remKg : (Number(p.totalKg) || 0);
-                  return { p, mc, kg };
+                  return { p, mc, kg, outMc: bal.outCartons || 0, outKg: bal.outKg || 0, remMc: bal.remCartons || 0, remKg: bal.remKg || 0 };
                 })
                 .filter(x => x.mc > 0 || x.kg > 0.001);
 
@@ -6003,13 +6129,13 @@ service cloud.firestore {
               const cellItemKg = {};
               const cellKg = {};
               const ownerUnitMap = {};
-              sourcePackings.forEach(({ p, mc, kg }) => {
+              sourcePackings.forEach(({ p, mc, kg, outMc, outKg, remMc, remKg }) => {
                 const code = getProductCode(p);
                 const name = (p.product || '-').trim();
                 const size = (p.size || '-').trim();
                 const key = `${code}__${name.toLowerCase()}__${size.toLowerCase()}`;
                 if (!itemMap[key]) {
-                  itemMap[key] = { key, code, name, size, totalMc: 0, totalKg: 0, units: new Set() };
+                  itemMap[key] = { key, code, name, size, totalMc: 0, totalKg: 0, outMc: 0, outKg: 0, remMc: 0, remKg: 0, units: new Set() };
                 }
                 if (mc > 0) {
                   const uLbl = (p.unit && String(p.unit).trim()) ? String(p.unit).trim().toUpperCase() : 'MC';
@@ -6019,6 +6145,10 @@ service cloud.firestore {
                 }
                 itemMap[key].totalMc += mc;
                 itemMap[key].totalKg = Math.round((itemMap[key].totalKg + kg) * 100) / 100;
+                itemMap[key].outMc += outMc;
+                itemMap[key].outKg = Math.round((itemMap[key].outKg + outKg) * 100) / 100;
+                itemMap[key].remMc += remMc;
+                itemMap[key].remKg = Math.round((itemMap[key].remKg + remKg) * 100) / 100;
                 const ck = `${p.date}__${key}`;
                 cellMc[ck] = (cellMc[ck] || 0) + mc;
                 cellItemKg[ck] = Math.round(((cellItemKg[ck] || 0) + kg) * 100) / 100;
@@ -6117,6 +6247,20 @@ service cloud.firestore {
                 const kgColor = it.isKgOnly ? 'text-amber-800' : 'text-slate-800';
                 return `<td class="text-center font-bold tabular-nums text-slate-900 whitespace-nowrap" style="${cellPadStyle}${totFontStyle}">${mcTot}</td><td class="text-center font-bold tabular-nums ${kgColor} whitespace-nowrap" style="${cellPadStyle}${totFontStyle}">${kgTot}</td>`;
               }).join('');
+              const subOutMc = items.reduce((s, it) => s + it.outMc, 0);
+              const subOutKg = Math.round(items.reduce((s, it) => s + it.outKg, 0) * 100) / 100;
+              const subRemMc = items.reduce((s, it) => s + it.remMc, 0);
+              const subRemKg = Math.round(items.reduce((s, it) => s + it.remKg, 0) * 100) / 100;
+              const colOutCells = items.map(it => {
+                const mcOut = it.outMc > 0 ? '-' + fmtInt(it.outMc) : '';
+                const kgOut = it.outKg > 0.001 ? '-' + fmtKg(it.outKg) : '';
+                return `<td class="text-center font-bold tabular-nums text-amber-800 whitespace-nowrap" style="${cellPadStyle}${totFontStyle}">${mcOut}</td><td class="text-center font-bold tabular-nums text-amber-800 whitespace-nowrap" style="${cellPadStyle}${totFontStyle}">${kgOut}</td>`;
+              }).join('');
+              const colRemCells = items.map(it => {
+                const mcRem = it.remMc > 0 ? fmtInt(it.remMc) : (it.totalMc > 0 ? '0' : '');
+                const kgRem = it.remKg > 0.001 ? fmtKg(it.remKg) : (it.totalKg > 0.001 ? '0' : '');
+                return `<td class="text-center font-bold tabular-nums text-sky-900 whitespace-nowrap" style="${cellPadStyle}${totFontStyle}">${mcRem}</td><td class="text-center font-bold tabular-nums text-sky-900 whitespace-nowrap" style="${cellPadStyle}${totFontStyle}">${kgRem}</td>`;
+              }).join('');
 
               return `
                 <div class="print-section-block">
@@ -6141,6 +6285,25 @@ service cloud.firestore {
                         ${bodyRows}
                       </tbody>
                       <tfoot>
+                        ${showMtxInOut ? `
+                        <tr style="background:#ecfdf5 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                          <td class="text-center leading-tight font-bold text-emerald-900" style="${cellPadStyle}">TOTAL MASUK</td>
+                          ${colTotalCells}
+                          <td class="text-center tabular-nums font-bold text-emerald-900" style="${cellPadStyle}${totFontStyle}">${fmtInt(subMc)}</td>
+                          <td class="text-center tabular-nums font-bold text-emerald-900" style="${cellPadStyle}${totFontStyle}">${fmtKg(subKg)}</td>
+                        </tr>
+                        <tr style="background:#fffbeb !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                          <td class="text-center leading-tight font-bold text-amber-900" style="${cellPadStyle}">TOTAL KELUAR</td>
+                          ${colOutCells}
+                          <td class="text-center tabular-nums font-bold text-amber-900" style="${cellPadStyle}${totFontStyle}">${subOutMc > 0 ? '-' + fmtInt(subOutMc) : '0'}</td>
+                          <td class="text-center tabular-nums font-bold text-amber-900" style="${cellPadStyle}${totFontStyle}">${subOutKg > 0.001 ? '-' + fmtKg(subOutKg) : '0'}</td>
+                        </tr>
+                        <tr style="background:#e0f2fe !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                          <td class="text-center leading-tight font-extrabold text-sky-900" style="${cellPadStyle}">SISA STOK</td>
+                          ${colRemCells}
+                          <td class="text-center tabular-nums font-extrabold text-sky-900" style="${cellPadStyle}${totFontStyle}">${fmtInt(subRemMc)}</td>
+                          <td class="text-center tabular-nums font-extrabold text-sky-900" style="${cellPadStyle}${totFontStyle}">${fmtKg(subRemKg)}</td>
+                        </tr>` : `
                         <tr>
                           <td class="text-center leading-tight" style="${cellPadStyle}">TOTAL</td>
                           ${colTotalCells}
@@ -6150,7 +6313,7 @@ service cloud.firestore {
                         <tr style="background:#e0f2fe !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
                           <td colspan="${1 + items.length * 2}" class="text-center font-extrabold text-sky-900" style="${cellPadStyle}">TOTAL KESELURUHAN (${esc(o.name)})</td>
                           <td colspan="2" class="text-center font-extrabold text-sky-900 tabular-nums leading-tight whitespace-nowrap" style="${cellPadStyle} font-size:9.5px;">${formatMtxUnits(ownerUnitMap) ? `${formatMtxUnits(ownerUnitMap)}<br>` : ''}${fmtKg(subKg)} kg</td>
-                        </tr>
+                        </tr>`}
                       </tfoot>
                     </table>
                   </div>
@@ -6455,7 +6618,7 @@ service cloud.firestore {
               : renderRemainingByOwner(ownerIds);
           } else {
             // 'rekap' (ringkasan total per kode/jenis ikan/size tanpa pecah tanggal)
-            // vs 'rincian' (pecahan per tanggal masuk: Daftar Vertikal atau Ikan Ke Samping)
+            // vs 'rincian' (pecahan per tanggal masuk: Daftar Vertikal atau Daftar Lanskap)
             const ownersTarget = ownerFilter === 'all'
               ? state.owners
               : state.owners.filter(o => o.id === ownerFilter);
@@ -6789,11 +6952,13 @@ service cloud.firestore {
               if (currentPreviewLayout === 'matrix') {
                 html += renderHorizontalDateMatrixByOwner(ownersTarget, false);
               } else {
-                let grandRemMc = 0, grandRemKg = 0;
+                const showInOut = Boolean(document.getElementById('previewShowInOutCheck')?.checked);
+                let grandInMc = 0, grandInKg = 0, grandOutMc = 0, grandOutKg = 0, grandRemMc = 0, grandRemKg = 0;
 
                 const balMapRinc = computePackingBalances(endDate);
                 const blocks = ownersTarget.map(o => {
                   const activeOnlyRinc = isRekapActiveOnly();
+                  const ownerUnitSet = new Set();
                   const items = state.packings
                     .filter(p => !isArchived(p) && p.ownerId === o.id && matchProdFilter(p.product) && inRange(p.date))
                     .filter(p => {
@@ -6803,6 +6968,9 @@ service cloud.firestore {
                     })
                     .map(p => {
                       const b = balMapRinc[p.id] || { inCartons: 0, inKg: 0, outCartons: 0, outKg: 0, remCartons: 0, remKg: 0 };
+                      const rawU = String(p.unit || '').trim();
+                      const cleanU = (rawU && rawU !== '-') ? rawU.toUpperCase() : '';
+                      if (cleanU && (b.inCartons > 0 || b.outCartons > 0 || b.remCartons > 0)) ownerUnitSet.add(cleanU);
                       return {
                         code: getProductCode(p),
                         product: p.product || '-',
@@ -6819,9 +6987,90 @@ service cloud.firestore {
                     });
 
                   if (items.length === 0) return '';
+                  const sInMc = items.reduce((s, r) => s + r.inMc, 0);
+                  const sInKg = Math.round(items.reduce((s, r) => s + r.inKg, 0) * 100) / 100;
+                  const sOutMc = items.reduce((s, r) => s + r.outMc, 0);
+                  const sOutKg = Math.round(items.reduce((s, r) => s + r.outKg, 0) * 100) / 100;
                   const sRemMc = items.reduce((s, r) => s + r.remMc, 0);
                   const sRemKg = Math.round(items.reduce((s, r) => s + r.remKg, 0) * 100) / 100;
+                  grandInMc += sInMc; grandInKg = Math.round((grandInKg + sInKg) * 100) / 100;
+                  grandOutMc += sOutMc; grandOutKg = Math.round((grandOutKg + sOutKg) * 100) / 100;
                   grandRemMc += sRemMc; grandRemKg = Math.round((grandRemKg + sRemKg) * 100) / 100;
+
+                  const hasUnitCols = ownerUnitSet.size > 0 && (sInMc > 0 || sOutMc > 0 || sRemMc > 0);
+                  const unitLbl = ownerUnitSet.size === 1 ? Array.from(ownerUnitSet)[0] : 'KMS';
+
+                  if (showInOut) {
+                    const span = hasUnitCols ? 2 : 1;
+                    return `
+                      <div class="print-section-block">
+                        ${renderOwnerBanner(o.name, o.color)}
+                        <div>
+                          <table>
+                            ${hasUnitCols ? `
+                            <colgroup>
+                              <col style="width: 11%;">
+                              <col style="width: 26%;">
+                              <col style="width: 12%;">
+                              <col style="width: 7.5%;">
+                              <col style="width: 9.5%;">
+                              <col style="width: 7.5%;">
+                              <col style="width: 9.5%;">
+                              <col style="width: 7.5%;">
+                              <col style="width: 9.5%;">
+                            </colgroup>` : `
+                            <colgroup>
+                              <col style="width: 13%;">
+                              <col style="width: 34%;">
+                              <col style="width: 14%;">
+                              <col style="width: 13%;">
+                              <col style="width: 13%;">
+                              <col style="width: 13%;">
+                            </colgroup>`}
+                            <thead>
+                              <tr>
+                                <th rowspan="2" class="text-center">Tgl Masuk</th>
+                                <th rowspan="2" class="text-center">Jenis Ikan</th>
+                                <th rowspan="2" class="text-center">Size / Grade</th>
+                                <th colspan="${span}" class="text-center">Stok Masuk</th>
+                                <th colspan="${span}" class="text-center">Stok Keluar</th>
+                                <th colspan="${span}" class="text-center">Sisa Stok</th>
+                              </tr>
+                              <tr class="grp-sub">
+                                ${hasUnitCols ? `<th class="text-center">${esc(unitLbl)}</th><th class="text-center">KG</th><th class="text-center">${esc(unitLbl)}</th><th class="text-center">KG</th><th class="text-center">${esc(unitLbl)}</th><th class="text-center">KG</th>` : `<th class="text-center">KG</th><th class="text-center">KG</th><th class="text-center">KG</th>`}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              ${items.map(r => `
+                                <tr>
+                                  <td class="text-center whitespace-nowrap tabular-nums">${fmtDate(r.date)}</td>
+                                  <td class="font-semibold text-slate-900">${esc(r.product)}${r.code && r.code !== '-' ? ` <span class="text-sky-700 whitespace-nowrap ml-1">${esc(r.code)}</span>` : ''}</td>
+                                  <td class="text-center whitespace-nowrap">${esc(r.size)}</td>
+                                  ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(r.inMc)}</td>` : ''}
+                                  <td class="text-right tabular-nums">${fmtKg(r.inKg)}</td>
+                                  ${hasUnitCols ? `<td class="text-right tabular-nums text-amber-800">${fmtInt(r.outMc)}</td>` : ''}
+                                  <td class="text-right tabular-nums text-amber-800">${fmtKg(r.outKg)}</td>
+                                  ${hasUnitCols ? `<td class="text-right tabular-nums font-semibold text-sky-900">${fmtInt(r.remMc)}</td>` : ''}
+                                  <td class="text-right tabular-nums font-bold text-sky-900">${fmtKg(r.remKg)}</td>
+                                </tr>
+                              `).join('')}
+                            </tbody>
+                            <tfoot>
+                              <tr>
+                                <td colspan="3" class="text-right">TOTAL (${esc(o.name)})</td>
+                                ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(sInMc)}</td>` : ''}
+                                <td class="text-right tabular-nums">${fmtKg(sInKg)}</td>
+                                ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(sOutMc)}</td>` : ''}
+                                <td class="text-right tabular-nums">${fmtKg(sOutKg)}</td>
+                                ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(sRemMc)}</td>` : ''}
+                                <td class="text-right tabular-nums">${fmtKg(sRemKg)}</td>
+                              </tr>
+                            </tfoot>
+                          </table>
+                        </div>
+                      </div>
+                    `;
+                  }
 
                   return `
                     <div class="print-section-block">
@@ -6881,7 +7130,7 @@ service cloud.firestore {
                   html += `
                     <div class="border-2 border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold bg-slate-100" style="-webkit-print-color-adjust:exact; print-color-adjust:exact;">
                       <span>GRAND TOTAL KESELURUHAN</span>
-                      <span class="tabular-nums">${fmtInt(grandRemMc)} MC &nbsp;•&nbsp; ${fmtKg(grandRemKg)} kg</span>
+                      <span class="tabular-nums">${showInOut ? `Masuk: ${fmtKg(grandInKg)} kg &nbsp;|&nbsp; Keluar: ${fmtKg(grandOutKg)} kg &nbsp;|&nbsp; Sisa: ${fmtKg(grandRemKg)} kg` : `${fmtInt(grandRemMc)} Kemasan &nbsp;•&nbsp; ${fmtKg(grandRemKg)} kg`}</span>
                     </div>
                   `;
                 }
@@ -7065,6 +7314,9 @@ service cloud.firestore {
         }
 
         document.getElementById('layoutVerticalBtn').addEventListener('click', () => setPreviewLayout('vertical'));
+        document.getElementById('previewShowInOutCheck')?.addEventListener('change', () => {
+          if (currentPreviewMode === 'rincian') openPrintPreview('rincian', true);
+        });
         document.getElementById('layoutMatrixBtn').addEventListener('click', () => setPreviewLayout('matrix'));
         document.getElementById('closePrintPreviewBtn').addEventListener('click', closePrintPreview);
         window.addEventListener('beforeprint', () => {
@@ -7240,6 +7492,450 @@ service cloud.firestore {
           saveState();
           closeModal('productModal');
           renderAll();
+        });
+
+        // ---------- Master Jenis Barang: Template & Impor CSV ----------
+        function downloadProductCsvTemplate() {
+          const bom = '\uFEFF';
+          const lines = [
+            'kode,nama_barang,size,satuan,berat_per_satuan,catatan',
+            'KDP,KDP UTUH,0.3-0.5,Pack,0,Contoh data - silakan hapus atau ubah',
+            'KDP,KDP UTUH,0.5-1,Pack,0,',
+            'KDP,KDP UTUH,1-2,Pack,0,',
+            'KDP,KDP UTUH,2-4,Pack,0,',
+            'KDP,KDP UTUH,4 UP,Pack,0,',
+            'TUNA,TUNA LOIN,5 UP,MC,20,Contoh satuan MC dengan berat standar 20 kg'
+          ];
+          const blob = new Blob([bom + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'template_jenis_barang.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Template CSV jenis barang diunduh.');
+        }
+
+        function parseCsvLine(line, delimiter) {
+          const out = [];
+          let cur = '';
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (inQuotes) {
+              if (ch === '"') {
+                if (line[i + 1] === '"') { cur += '"'; i++; }
+                else inQuotes = false;
+              } else {
+                cur += ch;
+              }
+            } else {
+              if (ch === '"') inQuotes = true;
+              else if (ch === delimiter) { out.push(cur.trim()); cur = ''; }
+              else cur += ch;
+            }
+          }
+          out.push(cur.trim());
+          return out;
+        }
+
+        function handleImportProductCsv(file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const rawText = String(ev.target?.result || '').replace(/^\uFEFF/, '');
+              const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+              if (lines.length < 2) {
+                showToast('File CSV kosong atau tidak memiliki baris data.', 'warning');
+                return;
+              }
+              const firstLine = lines[0];
+              const semiCount = (firstLine.match(/;/g) || []).length;
+              const commaCount = (firstLine.match(/,/g) || []).length;
+              const delimiter = semiCount > commaCount ? ';' : ',';
+
+              const rawHeaders = parseCsvLine(firstLine, delimiter).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+              const findIdx = aliases => rawHeaders.findIndex(h => aliases.includes(h));
+              const idxCode = findIdx(['kode', 'code', 'kodebarang', 'productcode']);
+              const idxName = findIdx(['namabarang', 'nama', 'name', 'barang', 'jenisikan', 'produk', 'product']);
+              const idxSize = findIdx(['size', 'grade', 'ukuran', 'sizegrade']);
+              const idxUnit = findIdx(['satuan', 'unit', 'kemasan']);
+              const idxKg = findIdx(['beratpersatuan', 'berat', 'stdkg', 'kgpermc', 'beratmc', 'kg']);
+              const idxNotes = findIdx(['catatan', 'notes', 'keterangan', 'ket']);
+
+              if (idxName === -1) {
+                showToast('Kolom "nama_barang" tidak ditemukan pada header CSV. Gunakan Template CSV.', 'error');
+                return;
+              }
+
+              let added = 0, skipped = 0, invalid = 0;
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i], delimiter);
+                const name = String(cols[idxName] || '').trim();
+                if (!name) { invalid++; continue; }
+                const code = idxCode >= 0 ? String(cols[idxCode] || '').trim().toUpperCase() : '';
+                const sizeRaw = idxSize >= 0 ? String(cols[idxSize] || '').trim() : '';
+                const unit = (idxUnit >= 0 ? String(cols[idxUnit] || '').trim() : '') || 'MC';
+                const stdKgRaw = idxKg >= 0 ? String(cols[idxKg] || '').replace(',', '.').trim() : '0';
+                const stdKg = parseFloat(stdKgRaw) || 0;
+                const notes = idxNotes >= 0 ? String(cols[idxNotes] || '').trim() : '';
+
+                const parsedSizes = sizeRaw
+                  ? [...new Set(sizeRaw.split(',').map(s => s.trim()).filter(Boolean))]
+                  : [''];
+                const normName = name.toLowerCase();
+
+                parsedSizes.forEach(sz => {
+                  const normSz = sz.toLowerCase();
+                  const dup = state.products.some(x => {
+                    const xCode = String(x.code || '').trim().toUpperCase();
+                    const xName = String(x.name || '').trim().toLowerCase();
+                    const xSize = String(x.size || '').trim().toLowerCase();
+                    return code
+                      ? (xCode === code && xSize === normSz)
+                      : (!xCode && xName === normName && xSize === normSz);
+                  });
+                  if (dup) {
+                    skipped++;
+                    return;
+                  }
+                  state.products.push({ id: uid('prd'), code, name, size: sz, unit, stdKg, notes });
+                  added++;
+                });
+              }
+
+              if (added === 0) {
+                showToast(`Tidak ada barang baru ditambahkan (${skipped} duplikat dilewati${invalid ? `, ${invalid} tidak valid` : ''}).`, 'warning');
+                return;
+              }
+              saveState();
+              renderAll();
+              showToast(`Impor berhasil: ${added} jenis barang ditambahkan${skipped ? `, ${skipped} duplikat dilewati` : ''}${invalid ? `, ${invalid} baris dilewati` : ''}.`);
+            } catch (err) {
+              console.error('CSV import error:', err);
+              showToast('Gagal membaca file CSV. Pastikan format sesuai Template CSV.', 'error');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        }
+
+        // ---------- Input Stok Masuk: Template & Impor Excel (.xlsx/.xls) / CSV ----------
+        function downloadPackingExcelTemplate() {
+          const headers = ['tanggal','pemilik','kode_barang','nama_barang','size','satuan','jumlah_kemasan','kg_per_kemasan','total_kg','lokasi','catatan'];
+          const samples = [
+            ['2026-11-20','MARINDO','KDP','KDP UTUH','0.3-0.5','Pack',3,0,20.1,'','Contoh satuan Pack (isi total_kg manual)'],
+            ['2026-11-20','MARINDO','KDP','KDP UTUH','0.5-1','Pack',7,0,56.6,'',''],
+            ['2026-11-21','MARINDO','TUNA','TUNA LOIN','5 UP','MC',10,20,200,'CS 1','Contoh satuan MC (10 x 20 kg = 200 kg)']
+          ];
+          if (typeof XLSX !== 'undefined') {
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...samples]);
+            ws['!cols'] = [
+              { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 12 },
+              { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 10 }, { wch: 36 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws, 'Input Stok');
+            const wsHelp = XLSX.utils.aoa_to_sheet([
+              ['PETUNJUK PENGISIAN TEMPLATE INPUT STOK'],
+              ['1. Format Tanggal', 'Gunakan YYYY-MM-DD (contoh: 2026-11-20), DD/MM/YYYY, atau tanggal Excel langsung.'],
+              ['2. Pemilik', 'Isi sesuai nama pemilik di Master Data (contoh: MARINDO).'],
+              ['3. Kode & Nama Barang', 'Kode contoh: KDP. Jika nama_barang dikosongkan, sistem mencari dari kode master.'],
+              ['4. Satuan & Berat', 'Untuk satuan MC, total_kg boleh dikosongkan (otomatis jumlah_kemasan x kg_per_kemasan). Untuk Pack/KRG/Plastik, isi total_kg manual.'],
+              ['5. Nilai Minus = Stok Keluar', 'Jika jumlah_kemasan atau total_kg bernilai minus (contoh: -10 atau -114,0), otomatis masuk ke Stok Keluar.'],
+              ['6. Anti Duplikat', 'Baris dengan tanggal + pemilik + kode + nama + size yang sama otomatis dilewati saat impor.']
+            ]);
+            wsHelp['!cols'] = [{ wch: 24 }, { wch: 80 }];
+            XLSX.utils.book_append_sheet(wb, wsHelp, 'Petunjuk');
+            XLSX.writeFile(wb, 'template_input_stok.xlsx');
+            showToast('Template Excel (template_input_stok.xlsx) diunduh.');
+            return;
+          }
+          // Fallback CSV if offline
+          const bom = '\uFEFF';
+          const lines = [headers.join(','), ...samples.map(r => r.join(','))];
+          const blob = new Blob([bom + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'template_input_stok.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Template CSV diunduh (library Excel belum termuat).');
+        }
+
+        function parseFlexibleDateISO(raw) {
+          if (raw instanceof Date && !isNaN(raw.getTime())) {
+            const yyyy = raw.getFullYear();
+            const mm = String(raw.getMonth() + 1).padStart(2, '0');
+            const dd = String(raw.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+          }
+          if (typeof raw === 'number' && raw > 20000 && raw < 80000) {
+            const d = new Date(Math.round((raw - 25569) * 86400 * 1000));
+            if (!isNaN(d.getTime())) {
+              const yyyy = d.getUTCFullYear();
+              const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+              const dd = String(d.getUTCDate()).padStart(2, '0');
+              return `${yyyy}-${mm}-${dd}`;
+            }
+          }
+          const s = String(raw || '').trim();
+          if (!s) return '';
+          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+          let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+          if (m) {
+            const dd = String(m[1]).padStart(2, '0');
+            const mm = String(m[2]).padStart(2, '0');
+            const yyyy = m[3].length === 2 ? `20${m[3]}` : m[3];
+            return `${yyyy}-${mm}-${dd}`;
+          }
+          const monthMap = {
+            jan: '01', feb: '02', mar: '03', apr: '04', mei: '05', may: '05',
+            jun: '06', jul: '07', agu: '08', aug: '08', sep: '09', okt: '10',
+            oct: '10', nov: '11', des: '12', dec: '12'
+          };
+          m = s.match(/^(\d{1,2})[\s\-\/]+([a-zA-Z]{3,})[\s\-\/]+(\d{2,4})$/);
+          if (m) {
+            const mm = monthMap[m[2].slice(0, 3).toLowerCase()];
+            if (mm) {
+              const dd = String(m[1]).padStart(2, '0');
+              const yyyy = m[3].length === 2 ? `20${m[3]}` : m[3];
+              return `${yyyy}-${mm}-${dd}`;
+            }
+          }
+          return '';
+        }
+
+        function processPackingMatrixRows(matrix) {
+          if (!matrix || matrix.length < 2) {
+            showToast('File kosong atau tidak memiliki baris data.', 'warning');
+            return;
+          }
+          const rawHeaders = (matrix[0] || []).map(h => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+          const findIdx = aliases => rawHeaders.findIndex(h => aliases.includes(h));
+          const idxDate = findIdx(['tanggal', 'tgl', 'date']);
+          const idxOwner = findIdx(['pemilik', 'owner', 'kategoripemilik']);
+          const idxCode = findIdx(['kodebarang', 'kode', 'code', 'productcode']);
+          const idxName = findIdx(['namabarang', 'nama', 'barang', 'jenisikan', 'produk', 'product']);
+          const idxSize = findIdx(['size', 'grade', 'ukuran', 'sizegrade']);
+          const idxUnit = findIdx(['satuan', 'unit', 'kemasan']);
+          const idxCartons = findIdx(['jumlahkemasan', 'jmlkemasan', 'jumlah', 'qty', 'plastik', 'pack', 'mc', 'cartons', 'karton']);
+          const idxKgPer = findIdx(['kgperkemasan', 'kgpermc', 'kgpersatuan', 'beratpermc', 'kgpercarton']);
+          const idxTotalKg = findIdx(['totalkg', 'kg', 'berat', 'beratkg', 'total']);
+          const idxLoc = findIdx(['lokasi', 'location', 'gudang', 'ruang']);
+          const idxNotes = findIdx(['catatan', 'notes', 'keterangan', 'ket']);
+
+          if (idxDate === -1 || (idxName === -1 && idxCode === -1)) {
+            showToast('Header wajib memuat "tanggal" dan "nama_barang" (atau "kode_barang"). Gunakan Template Excel.', 'error');
+            return;
+          }
+          if (!state.owners || state.owners.length === 0) {
+            showToast('Belum ada data pemilik. Tambahkan pemilik terlebih dahulu di Master Data.', 'warning');
+            return;
+          }
+
+          const existingKeys = new Set(
+            state.packings.map(p => `${p.date}__${p.ownerId}__${String(getProductCode(p) || '').trim().toUpperCase()}__${String(p.product || '').trim().toLowerCase()}__${String(p.size || '').trim().toLowerCase()}`)
+          );
+          const existingOutKeys = new Set(
+            state.outbounds.map(o => {
+              const info = getOutboundInfo(o);
+              return `${o.date}__${info.ownerId}__${String(info.productCode || '').trim().toUpperCase()}__${String(info.product || '').trim().toLowerCase()}__${String(info.size || '').trim().toLowerCase()}__${Number(o.cartons) || 0}__${Math.round((Number(o.kg) || 0) * 100) / 100}`;
+            })
+          );
+
+          const toNum = v => {
+            if (typeof v === 'number') return isFinite(v) ? v : 0;
+            let s = String(v || '').trim();
+            if (!s) return 0;
+            // Handle Indonesian thousands dot + decimal comma
+            if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+            else if (s.includes(',')) s = s.replace(',', '.');
+            else s = s.replace(/\.(?=\d{3}(?:\D|$))/g, '');
+            return parseFloat(s) || 0;
+          };
+
+          const nowIso = new Date().toISOString();
+          const actor = getAuditActor();
+          let addedIn = 0, addedOut = 0, skipped = 0, invalid = 0;
+          let addedInKg = 0, addedOutKg = 0;
+
+          for (let i = 1; i < matrix.length; i++) {
+            const cols = matrix[i] || [];
+            if (cols.every(c => String(c ?? '').trim() === '')) continue;
+            const date = parseFlexibleDateISO(cols[idxDate]);
+            if (!date) { invalid++; continue; }
+
+            const ownerRaw = idxOwner >= 0 ? String(cols[idxOwner] || '').trim() : '';
+            const matchedOwner = ownerRaw
+              ? state.owners.find(o => String(o.name || '').trim().toLowerCase() === ownerRaw.toLowerCase())
+              : null;
+            const owner = matchedOwner || state.owners[0];
+
+            const code = idxCode >= 0 ? String(cols[idxCode] || '').trim().toUpperCase() : '';
+            let name = idxName >= 0 ? String(cols[idxName] || '').trim() : '';
+            const size = idxSize >= 0 ? String(cols[idxSize] || '').trim() : '';
+
+            if (code && !name) {
+              const mp = (state.products || []).find(p => String(p.code || '').trim().toUpperCase() === code);
+              name = mp ? mp.name : code;
+            }
+            if (!name) { invalid++; continue; }
+
+            const unit = (idxUnit >= 0 ? String(cols[idxUnit] || '').trim() : '') || 'MC';
+            const isMc = unit.toUpperCase() === 'MC';
+            const rawCartons = idxCartons >= 0 ? Math.round(toNum(cols[idxCartons])) : 0;
+            const kgPerCarton = idxKgPer >= 0 ? toNum(cols[idxKgPer]) : 0;
+            let rawTotalKg = idxTotalKg >= 0 ? toNum(cols[idxTotalKg]) : 0;
+            if (rawTotalKg === 0 && rawCartons !== 0 && kgPerCarton > 0) {
+              rawTotalKg = Math.round(rawCartons * kgPerCarton * 100) / 100;
+            }
+
+            const isNegativeOut = rawTotalKg < 0 || rawCartons < 0;
+            const absCartons = Math.abs(rawCartons);
+            const absKg = Math.round(Math.abs(rawTotalKg) * 100) / 100;
+            if (absKg <= 0) { invalid++; continue; }
+
+            const location = idxLoc >= 0 ? String(cols[idxLoc] || '').trim() : '';
+            const notes = idxNotes >= 0 ? String(cols[idxNotes] || '').trim() : '';
+
+            if (isNegativeOut) {
+              const outDupKey = `${date}__${owner.id}__${code}__${name.toLowerCase()}__${size.toLowerCase()}__${absCartons}__${absKg}`;
+              if (existingOutKeys.has(outDupKey)) {
+                skipped++;
+                continue;
+              }
+              existingOutKeys.add(outDupKey);
+              state.outbounds.push({
+                id: uid('out'),
+                date,
+                ownerId: owner.id,
+                productCode: code,
+                product: name,
+                size,
+                unit,
+                cartons: absCartons,
+                kg: absKg,
+                destination: location || 'Stok Keluar (Impor)',
+                notes: notes || 'Otomatis dari nilai minus saat impor',
+                createdBy: actor,
+                createdAt: nowIso,
+                updatedBy: actor,
+                updatedAt: nowIso
+              });
+              addedOut++;
+              addedOutKg = Math.round((addedOutKg + absKg) * 100) / 100;
+              continue;
+            }
+
+            const dupKey = `${date}__${owner.id}__${code}__${name.toLowerCase()}__${size.toLowerCase()}`;
+            if (existingKeys.has(dupKey)) {
+              skipped++;
+              continue;
+            }
+            existingKeys.add(dupKey);
+
+            state.packings.push({
+              id: uid('pk'),
+              date,
+              lot: '',
+              ownerId: owner.id,
+              productCode: code,
+              product: name,
+              size,
+              unit,
+              manualTotal: !isMc,
+              cartons: absCartons,
+              kgPerCarton: isMc ? Math.abs(kgPerCarton) : 0,
+              totalKg: absKg,
+              location,
+              notes,
+              createdBy: actor,
+              createdAt: nowIso,
+              updatedBy: actor,
+              updatedAt: nowIso
+            });
+            addedIn++;
+            addedInKg = Math.round((addedInKg + absKg) * 100) / 100;
+          }
+
+          if (addedIn === 0 && addedOut === 0) {
+            showToast(`Tidak ada data baru ditambahkan (${skipped} duplikat dilewati${invalid ? `, ${invalid} tidak valid` : ''}).`, 'warning');
+            return;
+          }
+          saveState();
+          renderAll();
+          const parts = [];
+          if (addedIn > 0) parts.push(`${addedIn} masuk (${fmtKg(addedInKg)} kg)`);
+          if (addedOut > 0) parts.push(`${addedOut} keluar (${fmtKg(addedOutKg)} kg)`);
+          showToast(`Impor berhasil: ${parts.join(', ')}${skipped ? ` • ${skipped} duplikat dilewati` : ''}${invalid ? ` • ${invalid} baris dilewati` : ''}.`);
+        }
+
+        function handleImportPackingFile(file) {
+          if (!file) return;
+          const lower = String(file.name || '').toLowerCase();
+          if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+            if (typeof XLSX === 'undefined') {
+              showToast('Library Excel belum termuat (cek koneksi internet).', 'error');
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+              try {
+                const data = new Uint8Array(ev.target.result);
+                const wb = XLSX.read(data, { type: 'array', cellDates: true });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                processPackingMatrixRows(matrix);
+              } catch (err) {
+                console.error('Excel import error:', err);
+                showToast('Gagal membaca file Excel. Pastikan format sesuai Template Excel.', 'error');
+              }
+            };
+            reader.readAsArrayBuffer(file);
+            return;
+          }
+          // CSV fallback
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const rawText = String(ev.target?.result || '').replace(/^\uFEFF/, '');
+              const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+              if (lines.length < 2) {
+                showToast('File CSV kosong atau tidak memiliki baris data.', 'warning');
+                return;
+              }
+              const firstLine = lines[0];
+              const semiCount = (firstLine.match(/;/g) || []).length;
+              const commaCount = (firstLine.match(/,/g) || []).length;
+              const delimiter = semiCount > commaCount ? ';' : ',';
+              const matrix = lines.map(l => parseCsvLine(l, delimiter));
+              processPackingMatrixRows(matrix);
+            } catch (err) {
+              console.error('CSV import error:', err);
+              showToast('Gagal membaca file CSV stok.', 'error');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        }
+
+        document.getElementById('downloadPackingCsvTemplateBtn')?.addEventListener('click', downloadPackingExcelTemplate);
+        document.getElementById('importPackingCsvInput')?.addEventListener('change', e => {
+          const f = e.target.files?.[0];
+          if (f) handleImportPackingFile(f);
+          e.target.value = '';
+        });
+
+        document.getElementById('downloadProductCsvTemplateBtn')?.addEventListener('click', downloadProductCsvTemplate);
+        document.getElementById('importProductCsvInput')?.addEventListener('change', e => {
+          const f = e.target.files?.[0];
+          if (f) handleImportProductCsv(f);
+          e.target.value = '';
         });
 
         document.getElementById('masterProductTableBody').addEventListener('click', e => {
