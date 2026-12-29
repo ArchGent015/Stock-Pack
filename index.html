@@ -3471,18 +3471,30 @@ service cloud.firestore {
           })
           .sort((a, b) => b.p.date.localeCompare(a.p.date) || a.p.product.localeCompare(b.p.product));
 
-        let totInMc = 0, totInKg = 0, totRemMc = 0, totRemKg = 0;
-        rows.forEach(({ b }) => {
-          totInMc += b.inCartons; totInKg = Math.round((totInKg + b.inKg) * 100) / 100;
-          totRemMc += b.remCartons; totRemKg = Math.round((totRemKg + b.remKg) * 100) / 100;
+        const formatUnitBreakdown = (map) => {
+          const entries = Object.entries(map).filter(([, v]) => v > 0);
+          if (entries.length === 0) return '';
+          entries.sort((a, b) => (a[0] === 'MC' ? -1 : b[0] === 'MC' ? 1 : a[0].localeCompare(b[0])));
+          return '(' + entries.map(([u, v]) => `${fmtInt(v)} ${esc(u)}`).join(', ') + ')';
+        };
+        let totInKg = 0, totRemKg = 0;
+        const inUnitMap = {}, remUnitMap = {};
+        rows.forEach(({ p, b }) => {
+          const u = (p.unit && String(p.unit).trim()) ? String(p.unit).trim() : 'MC';
+          if (b.inCartons > 0) inUnitMap[u] = (inUnitMap[u] || 0) + b.inCartons;
+          if (b.remCartons > 0) remUnitMap[u] = (remUnitMap[u] || 0) + b.remCartons;
+          totInKg = Math.round((totInKg + b.inKg) * 100) / 100;
+          totRemKg = Math.round((totRemKg + b.remKg) * 100) / 100;
         });
+        const inUnitText = formatUnitBreakdown(inUnitMap);
+        const remUnitText = formatUnitBreakdown(remUnitMap);
         const foot = document.getElementById('packingTableFoot');
         if (foot) {
           foot.innerHTML = `
             <tr>
               <td colspan="4" class="px-4 py-2.5 text-right text-xs">TOTAL (${rows.length} baris${dateFilter ? ' • ' + fmtDate(dateFilter) : ''})</td>
-              <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-emerald-700">${fmtKg(totInKg)} kg <span class="text-[10px] font-medium text-slate-500">(${fmtInt(totInMc)} MC)</span></td>
-              <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-sky-700">${fmtKg(totRemKg)} kg <span class="text-[10px] font-medium text-slate-500">(${fmtInt(totRemMc)} MC)</span></td>
+              <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-emerald-700">${fmtKg(totInKg)} kg${inUnitText ? ` <span class="text-[10px] font-medium text-slate-500">${inUnitText}</span>` : ''}</td>
+              <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-sky-700">${fmtKg(totRemKg)} kg${remUnitText ? ` <span class="text-[10px] font-medium text-slate-500">${remUnitText}</span>` : ''}</td>
               <td colspan="2"></td>
             </tr>
           `;
@@ -3562,17 +3574,28 @@ service cloud.firestore {
           })
           .sort((a, b) => b.o.date.localeCompare(a.o.date) || b.o.id.localeCompare(a.o.id));
 
-        let totOutMc = 0, totOutKg = 0;
-        rows.forEach(({ o }) => {
-          totOutMc += Number(o.cartons) || 0;
+        const formatOutUnitBreakdown = (map) => {
+          const entries = Object.entries(map).filter(([, v]) => v > 0);
+          if (entries.length === 0) return '';
+          entries.sort((a, b) => (a[0] === 'MC' ? -1 : b[0] === 'MC' ? 1 : a[0].localeCompare(b[0])));
+          return '(' + entries.map(([u, v]) => `${fmtInt(v)} ${esc(u)}`).join(', ') + ')';
+        };
+        let totOutKg = 0;
+        const outUnitMap = {};
+        rows.forEach(({ o, info }) => {
+          const rawUnit = (info && info.unit) || o.unit || '';
+          const u = String(rawUnit).trim() || 'MC';
+          const cnt = Number(o.cartons) || 0;
+          if (cnt > 0) outUnitMap[u] = (outUnitMap[u] || 0) + cnt;
           totOutKg = Math.round((totOutKg + (Number(o.kg) || 0)) * 100) / 100;
         });
+        const outUnitText = formatOutUnitBreakdown(outUnitMap);
         const foot = document.getElementById('keluarTableFoot');
         if (foot) {
           foot.innerHTML = `
             <tr>
               <td colspan="5" class="px-4 py-2.5 text-right text-xs">TOTAL (${rows.length} baris${dateFilter ? ' • ' + fmtDate(dateFilter) : ''})</td>
-              <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-amber-700">${fmtKg(totOutKg)} kg <span class="text-[10px] font-medium text-slate-500">(${fmtInt(totOutMc)} MC)</span></td>
+              <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums text-amber-700">${fmtKg(totOutKg)} kg${outUnitText ? ` <span class="text-[10px] font-medium text-slate-500">${outUnitText}</span>` : ''}</td>
               <td></td>
             </tr>
           `;
